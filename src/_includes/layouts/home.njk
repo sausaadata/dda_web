@@ -1,0 +1,11 @@
+---
+layout: base.njk
+bodyClass: home
+---
+<div class="site-page">
+  <div class="trix-content">
+    {{ content | safe }}
+  </div>
+  <hr>
+  {% include "subscribe.njk" %}
+</div>

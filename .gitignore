@@ -1,0 +1,6 @@
+node_modules/
+_site/
+.DS_Store
+# raw exports from Pika stay out of the repository (they hold account data)
+exports/
+*.zip

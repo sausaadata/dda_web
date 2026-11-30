@@ -1,0 +1,8 @@
+/posts_feed
+  Content-Type: application/atom+xml; charset=utf-8
+
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json

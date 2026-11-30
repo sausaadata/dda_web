@@ -1,0 +1,34 @@
+---
+layout: base.njk
+---
+<article class="site-post">
+  <header><h1 class="page-title">{{ title }}</h1></header>
+  <div class="trix-content">
+    {{ content | safe }}
+  </div>
+  <footer class="site-meta">
+    {%- if topics and topics.length %}
+    <div class="site-tags">{% for t in topics %}<a href="/tag/{{ t }}/">{{ t }}</a> {% endfor %}</div>
+    {%- endif %}
+    <div><time datetime="{{ page.date | isoDate }}">{{ page.date | longDate }}</time></div>
+    <div><a href="{{ site.replyByEmail }}?subject={{ ('Re: ' + title) | urlencode }}" target="_blank" rel="noopener">Reply by email</a></div>
+    <div><a href="/posts/">Back to all posts</a></div>
+  </footer>
+</article>
+
+{%- set older = collections.posts | getNextCollectionItem(page) %}
+{%- set newer = collections.posts | getPreviousCollectionItem(page) %}
+{%- if older or newer %}
+<hr>
+<nav class="prev-next" aria-label="More posts">
+  {%- if older %}<div><small>Previous</small><br><a href="{{ older.url }}">{{ older.data.title }}</a></div>{% endif %}
+  {%- if newer %}<div class="next"><small>Next</small><br><a href="{{ newer.url }}">{{ newer.data.title }}</a></div>{% endif %}
+</nav>
+{%- endif %}
+<hr>
+{% include "subscribe.njk" %}
+<div class="recent-posts">
+  <h2>Recent posts</h2>
+  {%- set list = collections.posts | head(8) %}{% set noYears = true %}
+  {% include "post-list.njk" %}
+</div>

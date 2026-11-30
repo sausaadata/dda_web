@@ -1,0 +1,12 @@
+{#- A list of posts grouped by year, like the Pika blog page. Expects `list`. -#}
+<ul class="post-list">
+  {%- set lastYear = "" %}
+  {%- for post in list %}
+    {%- set y = post.date | year %}
+    {%- if y != lastYear and not noYears %}<li class="post-list-year">{{ y }}</li>{% set lastYear = y %}{% endif %}
+    <li class="post-list-item">
+      <time datetime="{{ post.date | isoDate }}">{{ post.date | shortDate }}</time>
+      <a href="{{ post.url }}">{{ post.data.title }}</a>
+    </li>
+  {%- endfor %}
+</ul>

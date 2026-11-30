@@ -1,0 +1,59 @@
+---
+title: "“Strategies for ambisonics ensamble using SonoBus” video tutorial by Simone Spampinato"
+slug: "tutorials/sonobus"
+permalink: "/tutorials/sonobus/"
+layout: "page.njk"
+date: "2026-01-19T23:46:42Z"
+updated: "2026-01-19T23:55:50Z"
+---
+<div data-youtube-video=""><iframe title="YouTube Embed" width="640" height="480" allowfullscreen="true" autoplay="false" disablekbcontrols="false" enableiframeapi="false" endtime="0" ivloadpolicy="0" loop="false" modestbranding="false" origin="" playlist="" src="https://www.youtube.com/embed/xu1vXSPCwY4?rel=1" start="0"></iframe></div>
+<p>In this "Strategies for ambisonics ansamble using SonoBus" tutorial  by Simone Spampinato you will learn how to set up a networked audio  system that enables multiple musicians to contribute to a live spatial  sound field using SonoBus networking and Ambisonics decoding.”  </p>
+<p>Before you start, download and setup <a href="https://sonobus.net/">SonoBus</a>. </p>
+<p>Time stamps:  <br><a class="yt-core-attributed-string__link yt-core-attributed-string__link--call-to-action-color" href="https://www.youtube.com/watch?v=xu1vXSPCwY4">00:00</a> Intro <br><a class="yt-core-attributed-string__link yt-core-attributed-string__link--call-to-action-color" href="https://www.youtube.com/watch?v=xu1vXSPCwY4&amp;t=21s">00:21</a> Why use a networked audio setup instead of a traditional analog, cable-based one when playing together? <br><a class="yt-core-attributed-string__link yt-core-attributed-string__link--call-to-action-color" href="https://www.youtube.com/watch?v=xu1vXSPCwY4&amp;t=55s">00:55</a> About SonoBus  <br><a class="yt-core-attributed-string__link yt-core-attributed-string__link--call-to-action-color" href="https://www.youtube.com/watch?v=xu1vXSPCwY4&amp;t=69s">01:09</a> LAN (Local Area Network) <br><a class="yt-core-attributed-string__link yt-core-attributed-string__link--call-to-action-color" href="https://www.youtube.com/watch?v=xu1vXSPCwY4&amp;t=182s">03:02</a> Terminology (Leader x Follower instead of Master x Slave)<br><a class="yt-core-attributed-string__link yt-core-attributed-string__link--call-to-action-color" href="https://www.youtube.com/watch?v=xu1vXSPCwY4&amp;t=192s">03:12</a> Guide how to connect.   <br><a class="yt-core-attributed-string__link yt-core-attributed-string__link--call-to-action-color" href="https://www.youtube.com/watch?v=xu1vXSPCwY4&amp;t=348s">05:48</a> Record all synchronized sources with spatial automatization.<br><a class="yt-core-attributed-string__link yt-core-attributed-string__link--call-to-action-color" href="https://www.youtube.com/watch?v=xu1vXSPCwY4&amp;t=370s">06:10</a> Outro</p>
+<hr>
+<p><u>Transcript:</u></p>
+<p>So, why use a networked audio setup instead of a traditional analog,  cable-based one when playing together? There are several reasons. First,  analog setups can be messy, and difficult to troubleshoot—especially in  live environments. Digital connection instead, especially the one that  works over ethernet (AiOP) gives you the possibility to streamline your  setup and get complex setup easily done in a couple of minutes. </p>
+<p>SonoBus is a standalone and VST open source application that allows  you to stream and route audio between different DAWs and computers in  real time, opening up a whole new level of flexibility for collaborative  spatial sound. In this video, we’ll look at a way to use SonoBus: over a  LAN.</p>
+<p>To get the best performance out of SonoBus, especially in local  ensemble situations, it’s crucial to use a wired network instead of  relying on Wi-Fi or the internet. </p>
+<p>Wireless connections tend to introduce unpredictable latency, jitter,  or even audio dropouts, things you definitely don’t want during a live  performance. </p>
+<p>For this reason, we recommend setting up a simple local network using two key devices: a router and a switch.</p>
+<p>The router assigns local IP addresses to each performer’s computer  using something called DHCP - Dynamic Host Configuration Protocol. This  makes sure everyone is on the same network without the need to manually  configure anything.</p>
+<p>The switch connects all the devices physically via Ethernet cable.  Unlike a router, it doesn’t deal with internet access, this ensures fast  connection between all the computers. </p>
+<p><strong>Here’s how to set it up:</strong></p>
+<p>Plug in your router. </p>
+<p>Connect your switch to the router using an Ethernet cable.</p>
+<p>Connect each performer’s laptop to the switch with Ethernet cables.</p>
+<p>The router will now automatically assign IP addresses to all devices.</p>
+<p>If you don’t have a proper router or switch, disable features like  Wi-Fi and firewalls on your existing router to reduce interference.</p>
+<p><strong>What to look for:</strong></p>
+<p>A Gigabit router with DHCP enabled and minimal firewall settings.</p>
+<p>An unmanaged Gigabit switch, with enough ports for all performers.</p>
+<p>Optional but useful: support for QoS (Quality of Service) and IGMP snooping, which help prioritize audio data over the network.</p>
+<p>There are some devices that have both a switch and router. For example the one we have in the studio!</p>
+<hr>
+<p>A quick note on terminology: in this tutorial, we’ll use “Leader” instead of “<strong>Master</strong>” and “<strong>Follower</strong>” instead of “Slave” to describe session roles.</p>
+<hr>
+<p>Leader will take care of the main SonoBus output -  The leader should be connected into the usb audio interface</p>
+<p>The followers will send the audio through SonoBus - they can be all connected with their personal usb audio interface. </p>
+<p>You can still use the output of the interface for monitoring or using  a microphone before sending it to the Leader. Just remember if you  don’t need it to deactivate the output just for more consistency in the  session.</p>
+<p>Recommendation for Windows user: If you need more than 18 channels  for you setup - please select a vst3i (vst3 instruments) this would  solve a known bug in SonoBus.</p>
+<p>Let’s select your favorite plugin format - I recommend the AU for MACOS user - VST3i for Windows user and LV2 for Linux users </p>
+<p>Connecting Locally (LAN)</p>
+<p><strong>Set it up like this:</strong></p>
+<p>You all should be connected in your router or switch </p>
+<p>De-activate wifi - use just the lan cable.</p>
+<p>Select a leader in your group that will take care of the output and the decoding part of the ambisonic </p>
+<p>The leader computer should take care of the USB interface for the DAC (Aka output) </p>
+<p>Open SonoBus in a Multichannel track as we did before</p>
+<p>The leader should go on the connection and go to the three dots and  tell to the other user what their IP ADDRESS + UDP is (ex.  192.168.88.249:10999)</p>
+<p>On the followers computer you can use any sound interface you want +   insert  in your master track SonoBus plugin (remember to check the  input mixer) + Mute your outputs (you will not need them unless you want  to monitor yourself with headphones) + go to connect - go to direct  connection - insert the ip address and output </p>
+<p>Just make sure you decide who the Leader is before starting, and don’t change that during the session.</p>
+<p>Tip: On the track of the leader receiving the SonoBus stream, you can  record using the arm button, right click and select “record  multichannel output”. </p>
+<hr>
+<p><u>About Simone:</u></p>
+<p>Simone Spampinato (Catania, 1999) is a sonic arts practitioner  dedicated to reinterpreting nature as an expressive medium. Through DIY  amplification systems, field recording, flexible PCB sound technologies,  and performance art, his works invite the listener to reconsider their  relationship with listening and the surrounding environment.</p>
+<p>Inspired by visual analogies in music, his work explores sound by  operating within the threshold of perception, blending seamlessly with  the environment and utilising sonic pareidolia as a key compositional  principle. </p>
+<p>Drawn to the social and aesthetic dimensions of listening, his  master’s research at the Licinio Refice Conservatory delves into the  problem of mediality in contemporary academic music, exploring  perceptions and new aesthetic paradigms that have led music to serve  commercial media. </p>
+<p>His works have been performed, installed, and exhibited at various  European festivals, including Musica Nova Festival (FI), sipOOn ÄÄnET  (FI), Optižūns (LV), Jauna Muzika (LT), Musikschule Basel Akut (CH),  Tempio Festival (DE), Fondazione Merz (ITA), MilanOltre (ITA), Spazio  Murka (ITA), and AAmod Festival (ITA)</p>
+<hr>
+<p>How To Ambisonics video tutorials are supported by: <a href="https://www.laipa.org/eng"><strong>Latvian Performers’ and Producers’ Association</strong></a> (<a href="https://www.laipa.org/eng"><strong>LaIPA</strong></a>) and <a href="https://liepaja2027.lv/en/"><strong>Liepāja2027</strong></a>. </p>

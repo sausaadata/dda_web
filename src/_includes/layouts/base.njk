@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  {%- set pageTitle = (title + " — " + site.title) if title else site.title %}
+  <title>{{ pageTitle }}</title>
+  <meta name="description" content="{{ (description or (content | stripHtml) or site.description) | truncate(200) }}">
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  <link rel="icon" href="/assets/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-title" content="{{ site.appName }}">
+  <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/posts_feed">
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script src="/assets/js/app.js" defer></script>
+</head>
+<body class="{{ bodyClass or '' }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="site-header-avatar-link" href="/" aria-hidden="true" tabindex="-1">
+      <img class="avatar" src="{{ site.logo }}" alt="" width="72" height="72">
+    </a>
+    <div>
+      <div class="site-title"><a href="/">{{ site.title }}</a></div>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          {%- for item in site.nav %}
+          <li><a class="site-nav-link" href="{{ item.href }}"{% if item.href | isExternal %} rel="noopener"{% endif %}{% if page.url == item.href %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+          {%- endfor %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <hr class="site-hr">
+  <main class="site-main" id="main">
+    {{ content | safe }}
+  </main>
+  <hr class="site-hr">
+  <footer class="user-site-footer">
+    <div class="trix-content">
+      <blockquote>
+        <div class="footer-links">
+          {%- for link in site.footerLinks %}
+          <figure>
+            <a href="{{ link.href }}" rel="noopener" target="_blank"><img src="{{ link.icon }}" alt="" width="48" height="48" loading="lazy"></a>
+            <figcaption><a href="{{ link.href }}" rel="noopener" target="_blank">{{ link.label }}</a></figcaption>
+          </figure>
+          {%- endfor %}
+        </div>
+      </blockquote>
+    </div>
+  </footer>
+  <div class="offline-note" hidden>You are offline. Pages you have opened before still work.</div>
+</body>
+</html>

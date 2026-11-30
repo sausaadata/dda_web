@@ -1,0 +1,16 @@
+---
+layout: base.njk
+pagination:
+  data: collections.topics
+  size: 1
+  alias: topic
+permalink: "/tag/{{ topic.name }}/"
+eleventyComputed:
+  title: "Posts tagged “{{ topic.name }}”"
+---
+<div class="site-page">
+  <h1 class="page-title">{{ topic.name }}</h1>
+  {%- set list = topic.posts %}
+  {% include "post-list.njk" %}
+  <p><a href="/posts/">All posts</a></p>
+</div>

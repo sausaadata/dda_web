@@ -1,0 +1,9 @@
+---
+layout: base.njk
+title: Blog
+permalink: /posts/
+---
+<div class="site-page">
+  {%- set list = collections.posts %}
+  {% include "post-list.njk" %}
+</div>
