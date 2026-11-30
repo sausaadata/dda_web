@@ -6,3 +6,7 @@
 
 /manifest.webmanifest
   Content-Type: application/manifest+json
+
+# Keep the Cloudflare preview address (*.pages.dev) out of search engines.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
