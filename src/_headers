@@ -10,3 +10,7 @@
 # Keep the Cloudflare preview address (*.pages.dev) out of search engines.
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
+
+# Keep the Cloudflare Workers address out of search engines too.
+https://dda-web.element-ag6xj.workers.dev/*
+  X-Robots-Tag: noindex

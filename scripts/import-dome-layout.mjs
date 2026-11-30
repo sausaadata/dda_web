@@ -1,6 +1,7 @@
 // Bring the DDA Dome Layout calculator (made as a Claude artifact) into the web app.
 // Usage: node scripts/import-dome-layout.mjs path/to/dome-layout/index.html
-// Writes src/apps/dome-layout/index.html, served at /tools/dome-layout/.
+// Writes src/apps/dome-layout/index.html, served at /tools/apps/dome-layout/ and shown
+// inside the site page /tools/dome-layout/ (src/tools/dome-layout.njk), where it switches to dark colours.
 // Changes for the website: self-hosted font, app manifest + offline support,
 // a link back to the site, real file downloads, and no "Edit title" button
 // (that button saves only inside Claude).
@@ -35,7 +36,11 @@ const head = `<!doctype html>
 <style>[hidden]:not([hidden=until-found i]){display:none!important}img{max-width:100%}
 .site-back{max-width:1060px;margin:0 auto 14px;font-size:18px;display:flex;justify-content:space-between;gap:12px}
 .site-back a{color:inherit}
-.tedit,#tForm{display:none!important}</style>
+.tedit,#tForm{display:none!important}
+:root.embedded{--paper:#000!important}
+html.embedded body{padding:0 0 24px!important}
+html.embedded .site-back{display:none}</style>
+<script>if(window.self!==window.top){document.documentElement.classList.add('embedded');document.documentElement.dataset.theme='dark';}</script>
 `;
 t = head + t;
 

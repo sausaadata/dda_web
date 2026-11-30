@@ -11,7 +11,11 @@
 <style>[hidden]:not([hidden=until-found i]){display:none!important}img{max-width:100%}
 .site-back{max-width:1060px;margin:0 auto 14px;font-size:18px;display:flex;justify-content:space-between;gap:12px}
 .site-back a{color:inherit}
-.tedit,#tForm{display:none!important}</style>
+.tedit,#tForm{display:none!important}
+:root.embedded{--paper:#000!important}
+html.embedded body{padding:0 0 24px!important}
+html.embedded .site-back{display:none}</style>
+<script>if(window.self!==window.top){document.documentElement.classList.add('embedded');document.documentElement.dataset.theme='dark';}</script>
 <title>DDA Speaker Kit</title>
 <link rel="stylesheet" href="/assets/css/vt323.css">
 <style>

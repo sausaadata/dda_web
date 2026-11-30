@@ -1,0 +1,22 @@
+---
+layout: base.njk
+title: DDA Dome Layout
+bodyClass: tool-page
+permalink: /tools/dome-layout/
+description: "DDA Dome Layout: speaker positions, wire lengths, strut lengths, loudness and Ambisonics order for the DDA Speaker Kit geodesic dome."
+---
+<iframe class="tool-frame" src="/tools/apps/dome-layout/" title="DDA Dome Layout calculator" allow="fullscreen; clipboard-write" allowfullscreen></iframe>
+<script>
+  // The calculator grows and shrinks with its content; the frame follows, so there is no inner scroll bar.
+  (() => {
+    const f = document.querySelector(".tool-frame");
+    const fit = () => {
+      try { f.style.height = f.contentDocument.documentElement.scrollHeight + "px"; } catch (_) {}
+    };
+    f.addEventListener("load", () => {
+      fit();
+      try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (_) {}
+    });
+  })();
+</script>
+<noscript><p>The calculator needs JavaScript. <a href="/tools/apps/dome-layout/">Open it on its own page</a>.</p></noscript>
