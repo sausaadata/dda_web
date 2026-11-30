@@ -1,3 +1,5 @@
+import { renderPikaVariables } from "./src/_lib/pika-variables.js";
+
 // DDA HQ web app — Eleventy configuration.
 export default function (eleventyConfig) {
   // Static files copied as they are.
@@ -47,40 +49,12 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("stripHtml", (s) => String(s || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim());
   eleventyConfig.addFilter("truncate", (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s));
   eleventyConfig.addFilter("head", (arr, n) => (arr || []).slice(0, n));
+  // First image in a piece of content (for link previews); only the site's own images.
+  eleventyConfig.addFilter("firstImage", (html) => (String(html).match(/<img\b[^>]*\ssrc="(\/[^"]+)"/) || [])[1] || "");
   eleventyConfig.addFilter("isExternal", (href) => /^https?:\/\//.test(href));
 
-  // Pika's in-text codes, rendered the way Pika did:
-  //   {{ posts_by_year limit: 10 tag: "touring_dome" }}  → list of posts with that tag, by year
-  //   {{ newsletter_subscription_form }}                 → newsletter text and sign-up form
-  //   {{ letterbird_form user: dirtydealaudio showheader }} → Letterbird contact form
-  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const postList = (posts) => {
-    let html = '<ul class="post-list">', last = null;
-    for (const p of posts) {
-      const y = p.date.getUTCFullYear();
-      if (y !== last) { html += `<li class="post-list-year">${y}</li>`; last = y; }
-      html += `<li class="post-list-item"><time datetime="${p.date.toISOString()}">${months[p.date.getUTCMonth()]} ${p.date.getUTCDate()}</time><a href="${p.url}">${esc(p.data.title)}</a></li>`;
-    }
-    return html + "</ul>";
-  };
-  const subscribe = (site) => `<hr><aside class="site-email-subscribe"><small><p>${site.newsletterText}</p></small>
-<form class="newsletter-form" data-newsletter><label class="visually-hidden" for="newsletter-email">Email address</label>
-<input id="newsletter-email" type="email" name="email" placeholder="name@website.com" required><button class="button" type="submit">Subscribe</button></form></aside>`;
-  eleventyConfig.addFilter("pika", (html, posts, site) =>
-    String(html)
-      .replace(/(?:<p>\s*)?\{\{\s*posts_by_year\b([^}]*)\}\}(?:\s*<\/p>)?/g, (m, args) => {
-        const limit = Number((args.match(/limit:\s*(\d+)/) || [])[1] || 1000);
-        const tag = (args.match(/tag:\s*"([^"]+)"/) || [])[1];
-        const list = (posts || []).filter((p) => !tag || (p.data.topics || []).includes(tag)).slice(0, limit);
-        return postList(list);
-      })
-      .replace(/(?:<p>\s*)?\{\{\s*newsletter_subscription_form\s*\}\}(?:\s*<\/p>)?/g, () => subscribe(site))
-      .replace(/\{\{\s*letterbird_form\b([^}]*)\}\}/g, (m, args) => {
-        const user = (args.match(/user:\s*([\w-]+)/) || [])[1] || "dirtydealaudio";
-        const header = /\bshowheader\b/.test(args) ? "true" : "false";
-        return `<script data-letterbirduser="${esc(user)}" data-showheader="${header}" src="https://letterbird.co/embed/v1.js"></script>`;
-      })
-  );
+  // Pika's page variables ({{ posts_by_year … }}, {{ photos }}, {{ newsletter_subscription_form }} …)
+  eleventyConfig.addFilter("pika", (html, posts, site) => renderPikaVariables(html, posts, site));
 
   return {
     dir: { input: "src", includes: "_includes", layouts: "_includes/layouts", data: "_data", output: "_site" },

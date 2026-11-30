@@ -35,3 +35,11 @@
 # Site addresses that moved
 /tools/dome-layout /tools/ 301
 /tools/dome-layout/ /tools/ 301
+
+# Common feed addresses from other blogs, as Pika also redirects them
+/feed /posts_feed 301
+/feed.xml /posts_feed 301
+/rss /posts_feed 301
+/rss.xml /posts_feed 301
+/blog/feed /posts_feed 301
+/blog/feed.xml /posts_feed 301

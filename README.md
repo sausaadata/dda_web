@@ -26,6 +26,9 @@ Open `/admin/` on the site (for example https://dda-web.element-ag6xj.workers.de
 files in `src/content/blog/`; the Pika posts and the pages can be edited as HTML. Every save is a commit,
 and Cloudflare publishes it in 1–2 minutes. Settings: `src/admin/config.yml`.
 
+Pika's page variables work in every post and page, e.g. `{{ posts_by_year limit: 10 tag: "touring_dome" }}`,
+`{{ photos }}`, `{{ table_of_contents }}`, `{{ newsletter_subscription_form }}` — see `src/_lib/pika-variables.js`.
+
 ## Run it on your computer
 
 Needs [Node.js](https://nodejs.org) 18 or newer.

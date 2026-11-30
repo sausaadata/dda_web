@@ -13,6 +13,23 @@
   <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-title" content="{{ site.appName }}">
   <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/posts_feed">
+  {#- Mastodon verification and author credit (as on the Pika site) -#}
+  <link rel="me" href="{{ site.mastodon.profile }}">
+  <meta name="fediverse:creator" content="{{ site.mastodon.creator }}">
+  {#- What a shared link shows: the first image of a post or page, otherwise the site's preview image -#}
+  {%- set firstImg = content | firstImage %}
+  {%- set shareImg = site.url + (firstImg or site.socialImage) %}
+  {%- set shareText = (description or (content | stripHtml) or site.description) | truncate(200) %}
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:type" content="{{ 'article' if (page.url and page.url.startsWith('/posts/') and page.url != '/posts/') else 'website' }}">
+  <meta property="og:url" content="{{ site.url }}{{ page.url }}">
+  <meta property="og:title" content="{{ title or site.title }}">
+  <meta property="og:description" content="{{ shareText }}">
+  <meta property="og:image" content="{{ shareImg }}">
+  <meta property="og:image:alt" content="{{ title or site.title }}">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ shareImg }}">
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/style.css">
   <script src="/assets/js/app.js" defer></script>

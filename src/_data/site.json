@@ -64,5 +64,10 @@
       "icon": "/assets/icons/mastodon.png"
     }
   ],
-  "newsletterText": "To stay connected and up to date with DDA activities, <strong>we welcome you to subscribe to our mailing list.</strong> Not more than once a month we will email you about our upcoming open calls, workshops and presentations dates, touring dome events, new tutorials, discoveries and other relevant news."
+  "newsletterText": "To stay connected and up to date with DDA activities, <strong>we welcome you to subscribe to our mailing list.</strong> Not more than once a month we will email you about our upcoming open calls, workshops and presentations dates, touring dome events, new tutorials, discoveries and other relevant news.",
+  "mastodon": {
+    "profile": "https://mastodon.social/@dirtydealaudio",
+    "creator": "@dirtydealaudio@mastodon.social"
+  },
+  "socialImage": "/assets/social_preview.png"
 }

@@ -4,7 +4,7 @@ layout: base.njk
 <article class="site-post">
   <header><h1 class="page-title">{{ title }}</h1></header>
   <div class="trix-content">
-    {{ content | safe }}
+    {{ content | pika(collections.posts, site) | safe }}
   </div>
   <footer class="site-meta">
     {%- if topics and topics.length %}
