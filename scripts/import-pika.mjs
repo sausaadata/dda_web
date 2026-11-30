@@ -25,6 +25,9 @@ function cleanHtml(html) {
   return (html || "")
     // links to our own posts that point at pika.page or the old domain become site-relative
     .replace(/https?:\/\/pika\.page\/posts\//g, "/posts/")
+    // files Pika serves itself (animated GIFs and other originals) keep loading from pika.page
+    .replace(/https?:\/\/(?:www\.)?dda\.lv\/rails\//g, "https://pika.page/rails/")
+    .replace(/(src|href)="\/rails\//g, '$1="https://pika.page/rails/')
     .replace(/https?:\/\/(?:www\.)?dda\.lv\//g, "/")
     // give each attachment figure its aspect ratio, so galleries can lay rows out like Pika does
     .replace(
@@ -41,9 +44,11 @@ const fm = (obj) =>
     .join("\n") +
   "\n---\n";
 
-for (const dir of ["posts", "pages"]) fs.rmSync(out(dir), { recursive: true, force: true });
-fs.mkdirSync(out("posts"), { recursive: true });
-fs.mkdirSync(out("pages"), { recursive: true });
+// Replace the generated content files; keep the folders' settings files (*.11tydata.*).
+for (const dir of ["posts", "pages"]) {
+  fs.mkdirSync(out(dir), { recursive: true });
+  for (const f of fs.readdirSync(out(dir))) if (!f.includes(".11tydata.")) fs.rmSync(out(dir, f));
+}
 
 let nPosts = 0, nPages = 0, nDrafts = 0;
 for (const p of data.posts) {

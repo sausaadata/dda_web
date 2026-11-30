@@ -1,0 +1,17 @@
+---
+layout: base.njk
+title: Tools
+permalink: /tools/
+---
+<div class="site-page">
+  <h1 class="page-title">Tools</h1>
+  <div class="trix-content">
+    <p>Free tools from DDA for building and running immersive sound systems. They work in the browser without an account, and also offline once opened.</p>
+    {%- for tool in site.tools %}
+    <blockquote>
+      <h2><a href="{{ tool.href }}">{{ tool.name }}</a></h2>
+      <p>{{ tool.text }}</p>
+    </blockquote>
+    {%- endfor %}
+  </div>
+</div>

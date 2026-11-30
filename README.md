@@ -15,6 +15,8 @@ This first version is a copy of the current Pika site: the same menu, posts, pag
 | `src/_redirects` | Old Pika short links (for example `/opencall2025`) pointing to their posts |
 | `src/sw.js`, `src/manifest.webmanifest` | Offline support and the "DDA HQ" app install |
 | `scripts/import-pika.mjs` | Turns a Pika JSON export into the posts and pages above |
+| `src/apps/dome-layout/` | DDA Dome Layout calculator, served at `/tools/dome-layout/` |
+| `scripts/import-dome-layout.mjs` | Brings a new version of the Dome Layout calculator (from Claude) into the app |
 
 ## Run it on your computer
 
