@@ -1,7 +1,7 @@
 // Bring the DDA Dome Layout calculator (made as a Claude artifact) into the web app.
 // Usage: node scripts/import-dome-layout.mjs path/to/dome-layout/index.html
 // Writes src/apps/dome-layout/index.html, served at /tools/apps/dome-layout/ and shown
-// inside the site page /tools/dome-layout/ (src/tools/dome-layout.njk), where it switches to dark colours.
+// inside the site page /tools/ (src/tools/index.njk), where it switches to dark colours.
 // Changes for the website: self-hosted font, app manifest + offline support,
 // a link back to the site, real file downloads, and no "Edit title" button
 // (that button saves only inside Claude).
@@ -51,7 +51,7 @@ t = t.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/cs
 swap("</style>\n<main>", "</style>\n</head>\n<body>\n<main>", "end of styles");
 
 // 3. Link back to the site at the top.
-swap("<main>\n<header", `<main>\n<nav class="site-back" aria-label="Site"><a href="/">← Dirty Deal Audio</a><a href="/tools/">All tools</a></nav>\n<header`, "page header");
+swap("<main>\n<header", `<main>\n<nav class="site-back" aria-label="Site"><a href="/">← Dirty Deal Audio</a><a href="/tools/">Open in the site</a></nav>\n<header`, "page header");
 
 // 4. Downloads: a normal file download on the website.
 swap(

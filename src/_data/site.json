@@ -64,12 +64,5 @@
       "icon": "https://cdn.u.pika.page/iq2Z-fe-77L-xxfrTmX8LA0qKfmAlllN9PGR3KNRlLE/s:1800:1400/fn:icons8-mastodon-48/plain/s3://pika-production/60mtppmwfqo09sxlck7zanjdbd5d"
     }
   ],
-  "newsletterText": "To stay connected and up to date with DDA activities, <strong>we welcome you to subscribe to our mailing list.</strong> Not more than once a month we will email you about our upcoming open calls, workshops and presentations dates, touring dome events, new tutorials, discoveries and other relevant news.",
-  "tools": [
-    {
-      "name": "DDA Dome Layout",
-      "href": "/tools/dome-layout/",
-      "text": "Speaker positions, wire and strut lengths, loudness and Ambisonics order for the DDA Speaker Kit geodesic dome (2v, 3v 3/8, 3v 5/8). Download the speaker layout as JSON for the IEM AllRADecoder."
-    }
-  ]
+  "newsletterText": "To stay connected and up to date with DDA activities, <strong>we welcome you to subscribe to our mailing list.</strong> Not more than once a month we will email you about our upcoming open calls, workshops and presentations dates, touring dome events, new tutorials, discoveries and other relevant news."
 }
