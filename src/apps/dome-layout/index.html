@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/icon-180.png">
 <meta name="theme-color" content="#000000">
 <style>[hidden]:not([hidden=until-found i]){display:none!important}img{max-width:100%}
-.site-back{max-width:1060px;margin:0 auto 14px;font-size:13px;display:flex;justify-content:space-between;gap:12px}
+.site-back{max-width:1060px;margin:0 auto 14px;font-size:14.6px;display:flex;justify-content:space-between;gap:12px}
 .site-back a{color:inherit}
 .tedit,#tForm{display:none!important}
 :root.embedded{--paper:#000!important}
@@ -18,7 +18,9 @@ html.embedded .site-back{display:none}</style>
 <script>if(window.self!==window.top){document.documentElement.classList.add('embedded');document.documentElement.dataset.theme='dark';}</script>
 <title>DDA Speaker Kit</title>
 <link rel="stylesheet" href="/assets/css/fonts.css">
-<style>:root{--px:"IBM Plex Mono",ui-monospace,Menlo,monospace!important}</style>
+<style>:root{--px:"IBM Plex Mono",ui-monospace,Menlo,monospace!important}
+h1#tTitle{font:700 2.125rem/1.36 var(--px)!important;text-transform:none!important;letter-spacing:normal!important}
+.sub{font-size:1.0625rem!important;line-height:1.6!important}</style>
 <style>
 /* layout: one grey paper column; viewer in a ragged white photo frame; everything else is plain pixel text with hairlines */
 :root{
@@ -28,10 +30,10 @@ html.embedded .site-back{display:none}</style>
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#141414;--ink:#ececE8;--mute:#9b9b96;--wash:#222221;color-scheme:dark}}
 :root[data-theme="dark"]{--paper:#141414;--ink:#ececE8;--mute:#9b9b96;--wash:#222221;color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--paper);color:var(--ink);font:15.1px/1.25 var(--px);padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.25 var(--px);padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;margin:0}
 main{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
-h1{font:400 31.7px/1 var(--px);letter-spacing:.06em;margin:0;text-transform:uppercase;text-wrap:balance}
-h2{font:400 13px/1 var(--px);letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;color:var(--mute)}
+h1{font:400 35.6px/1 var(--px);letter-spacing:.06em;margin:0;text-transform:uppercase;text-wrap:balance}
+h2{font:400 14.6px/1 var(--px);letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;color:var(--mute)}
 .sub{margin:6px 0 0;color:var(--mute)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -39,7 +41,7 @@ button{cursor:pointer}
 .ctl{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end;border-top:2px solid var(--ink);padding-top:14px}
 .chips{max-width:360px}.chips button{padding:0 8px;line-height:1.15;margin:0 -1px -1px 0}
 .f{display:flex;flex-direction:column;gap:6px;min-width:0}
-.f>label,.f>span{font-size:12.2px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.f>label,.f>span{font-size:13.8px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .seg{display:flex;flex-wrap:wrap}
 .seg button,.step button,.tab,.tg,.row{background:transparent;border:1px solid var(--ink);padding:2px 12px;line-height:1.2}
 .seg button+button{margin-left:-1px}
@@ -58,35 +60,35 @@ input[type=range]{width:150px;accent-color:var(--ink)}
 #wrap:active{cursor:grabbing}
 #wrap canvas{position:absolute;inset:0;width:100%;height:100%}
 #wrap:fullscreen{aspect-ratio:auto;width:100vw;height:100vh}
-.hint{color:var(--mute);font-size:13px;margin:0}
+.hint{color:var(--mute);font-size:14.6px;margin:0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0;border-top:2px solid var(--ink);border-left:1px solid var(--ink)}
 .stats div{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:8px 12px;min-width:0}
-.stats b{display:block;font:400 21.6px/1.05 var(--px);white-space:nowrap}
-.stats span{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-.stats small{display:block;font-size:12.2px;color:var(--mute)}
+.stats b{display:block;font:400 24.3px/1.05 var(--px);white-space:nowrap}
+.stats span{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.stats small{display:block;font-size:13.8px;color:var(--mute)}
 .opts{display:flex;flex-direction:column;gap:6px}
 .row{display:flex;justify-content:space-between;gap:2px 16px;text-align:left;width:100%;padding:3px 12px;flex-wrap:wrap;line-height:1.1}
 .row .t{min-width:0}.row .m{opacity:.8}
 .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:34px}
-@media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}h1{font-size:25.9px}}
+@media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}h1{font-size:29.2px}}
 .tw{overflow-x:auto;max-width:100%}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th{font-weight:400;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:right;border-bottom:1px solid var(--ink);padding:3px 10px;white-space:nowrap}
+th{font-weight:400;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:right;border-bottom:1px solid var(--ink);padding:3px 10px;white-space:nowrap}
 td{text-align:right;padding:1px 10px;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 tfoot td{border-top:1px solid var(--ink);padding-top:4px}
 tr.spk-off td{color:var(--mute)}
 tr.imag td{color:var(--mute);font-style:italic}
 .cp{margin-top:10px}
-textarea{width:100%;height:90px;background:transparent;color:inherit;border:1px solid var(--ink);font:11.5px/1.2 var(--px);margin-top:8px}
+textarea{width:100%;height:90px;background:transparent;color:inherit;border:1px solid var(--ink);font:13px/1.2 var(--px);margin-top:8px}
 select{background:transparent;border:1px solid var(--ink);padding:2px 8px;border-radius:0;max-width:100%}
 option{background:var(--paper);color:var(--ink)}
 .sw{display:inline-block;width:.75em;height:.75em;border:1px solid var(--ink);margin-right:7px;vertical-align:-1px}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--wash)}tr.sel td{background:var(--ink);color:var(--paper)}tr.sel td .sw{border-color:var(--paper)}
-.note{color:var(--mute);font-size:13px;margin:0;max-width:78ch}
-.tedit{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}.tstat{color:var(--mute);font-size:12.2px}
+.note{color:var(--mute);font-size:14.6px;margin:0;max-width:78ch}
+.tedit{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}.tstat{color:var(--mute);font-size:13.8px}
 .tform{display:grid;gap:10px;margin-top:12px;max-width:760px;border:1px solid var(--ink);padding:14px}
-.tform label{display:block;font-size:12.2px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.tform label{display:block;font-size:13.8px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
 .tform input,.tform textarea{width:100%;background:transparent;border:1px solid var(--ink);border-radius:0;padding:4px 8px;font:inherit;color:inherit}
 .tform textarea{min-height:80px;resize:vertical}.tbtns{display:flex;gap:8px}#tDesc,#tFoot{white-space:pre-line}.refs{margin-top:10px}.refs a{color:inherit;text-decoration:underline;text-underline-offset:2px}#tFoot:empty{display:none}
 .note b{color:var(--ink);font-weight:400}
@@ -116,7 +118,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--wash)}tr.sel td{backg
   <div class="f"><label for="dia">Diameter, m</label>
     <div class="rng"><div class="num"><input id="dia" type="number" min="8.5" max="12" step="0.1" inputmode="decimal"></div><input id="diaR" type="range" min="8.5" max="12" step="0.1" aria-label="Diameter slider"></div></div>
   <div class="f"><span>Speaker layouts</span>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg chips" id="chips" aria-label="Even layouts"></div><button type="button" class="tg" id="tgMan">Manual placement</button><button type="button" class="tg" id="manReset" hidden>Start from layout</button></div><small id="manNote" style="display:block;color:var(--mute);font-size:10.8px;margin-top:4px" hidden></small></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg chips" id="chips" aria-label="Even layouts"></div><button type="button" class="tg" id="tgMan">Manual placement</button><button type="button" class="tg" id="manReset" hidden>Start from layout</button></div><small id="manNote" style="display:block;color:var(--mute);font-size:12.2px;margin-top:4px" hidden></small></div>
   <div class="f"><span>Subs</span>
     <div class="seg" id="segSubs"><button type="button" data-v="0">None</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div></div>
   <div class="f"><span>Interface, 1 m outside</span>
