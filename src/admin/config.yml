@@ -13,7 +13,8 @@ backend:
     uploadMedia: "Upload “{{path}}” (admin panel)"
     deleteMedia: "Delete “{{path}}” (admin panel)"
 
-site_url: https://www.dda.lv
+# Change to https://www.dda.lv once the domain points to the new site.
+site_url: https://dda-web.element-ag6xj.workers.dev
 logo:
   src: /assets/logo.png
 
@@ -47,14 +48,32 @@ collections:
     format: frontmatter
     create: true
     slug: "{{slug}}"
+    # “Preview on site” in the editor opens the post's preview link (drafts and scheduled posts),
+    # which leads to the post itself once it is published.
+    preview_path: "preview/{{fields.preview_key}}/"
     summary: "{{title}} — {{date | date('YYYY-MM-DD')}}{{draft | ternary(' (draft)', '')}}"
     sortable_fields: [date, title]
     view_filters:
       - { label: Drafts, field: draft, pattern: true }
     fields:
       - { name: title, label: Title, widget: string }
-      - { name: date, label: Publish date, widget: datetime, time_format: "HH:mm" }
+      - name: date
+        label: Publish date
+        widget: datetime
+        time_format: "HH:mm"
+        hint: Set a date in the future to schedule the post; it appears on the site when that time comes (checked every 15 minutes).
       - { name: draft, label: Draft (not on the site yet), widget: boolean, default: false, required: false }
+      - name: preview_key
+        label: Preview link code
+        widget: uuid
+        read_only: true
+        hint: "Drafts and scheduled posts can be seen by anyone with the link /preview/<this code>/ — use “Preview on site” after saving."
+      - name: send_as_newsletter
+        label: Send as newsletter (not connected yet)
+        widget: boolean
+        default: false
+        required: false
+        hint: Saved with the post. It will send the post to subscribers once the newsletter service is connected.
       - name: topics
         label: Tags
         widget: select

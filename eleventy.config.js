@@ -4,7 +4,6 @@ import { renderPikaVariables } from "./src/_lib/pika-variables.js";
 export default function (eleventyConfig) {
   // Static files copied as they are.
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
-  eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });
   eleventyConfig.addPassthroughCopy({ "src/_headers": "_headers" });
   eleventyConfig.addPassthroughCopy({ "src/manifest.webmanifest": "manifest.webmanifest" });
   eleventyConfig.addPassthroughCopy({ "src/sw.js": "sw.js" });
@@ -27,7 +26,12 @@ export default function (eleventyConfig) {
       }
 
   // Posts, newest first (drafts from the admin panel are left out).
-  const published = (api) => api.getFilteredByTag("post").filter((p) => !p.data.draft).sort((a, b) => b.date - a.date);
+  // Drafts and scheduled posts (dated in the future) are left out until they are due.
+  const isLive = (p) => !p.data.draft && p.date <= new Date();
+  const published = (api) => api.getFilteredByTag("post").filter(isLive).sort((a, b) => b.date - a.date);
+  // Published posts that also had a preview link: the old link leads to the post.
+  eleventyConfig.addCollection("previewRedirects", (api) =>
+    api.getFilteredByTag("post").filter((p) => isLive(p) && p.data.preview_key).map((p) => ({ from: `/preview/${p.data.preview_key}/`, to: p.url })));
   eleventyConfig.addCollection("posts", (api) => published(api));
   // Every topic used by a post, with its posts (for /tag/<name>/ pages).
   eleventyConfig.addCollection("topics", (api) => {

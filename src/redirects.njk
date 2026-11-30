@@ -1,0 +1,9 @@
+---
+permalink: /_redirects
+eleventyExcludeFromCollections: true
+eleventyAllowMissingExtension: true
+---
+{% include "pika-redirects.txt" %}
+# Preview links of posts that have since been published
+{% for r in collections.previewRedirects %}{{ r.from }} {{ r.to }} 302
+{% endfor %}

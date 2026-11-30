@@ -6,7 +6,11 @@
   {%- set pageTitle = (title + " — " + site.title) if title else site.title %}
   <title>{{ pageTitle }}</title>
   <meta name="description" content="{{ (description or (content | stripHtml) or site.description) | truncate(200) }}">
+  {%- if isPreview %}
+  <meta name="robots" content="noindex, nofollow">
+  {%- else %}
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  {%- endif %}
   <link rel="icon" href="/assets/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/icon-180.png">
   <link rel="manifest" href="/manifest.webmanifest">

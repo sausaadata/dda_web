@@ -15,7 +15,15 @@ description: "Dirty Deal Audio records: listen and download in FLAC and MP3, nam
       body, button, input { font-family: "IBM Plex Mono", ui-monospace, monospace !important; }
       .layout > header #logo, .layout > footer { display: none !important; }
       .layout > header { justify-content: flex-end; }
-      .home_image { display: none !important; }`;
+      .home_image { display: none !important; }
+      /* only the music: no intro text on the front page */
+      main > .page:has(.page_split) { display: none !important; }
+      /* three albums per row on wider screens */
+      @media (min-width: 40rem) {
+        .page_grid > div { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 2rem 1.5rem !important; }
+        .page_grid .release { width: auto !important; max-width: none !important; margin: 0 !important; }
+        .page_grid .release img { width: 100% !important; height: auto !important; }
+      }`;
     f.addEventListener("load", () => {
       try {
         const d = f.contentDocument;

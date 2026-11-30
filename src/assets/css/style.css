@@ -156,3 +156,5 @@ figcaption { font-size: 14.875px; color: var(--muted); text-align: center; margi
 
 /* Records: the music site (Faircamp) in a screen-high frame, so its player bar stays in view */
 .records-frame { display: block; width: 100%; height: calc(100vh - 40px); min-height: 560px; border: 0; background: #000; }
+
+.preview-note { background: rgb(113, 84, 18); color: var(--fg); padding: 9px 14px; border-radius: var(--radius); margin: 0 0 var(--gap); }

@@ -12,7 +12,7 @@ This first version is a copy of the current Pika site: the same menu, posts, pag
 | `src/_data/site.json` | Site name, menu, footer links, newsletter text |
 | `src/_includes/` | Page templates (layout, blog list, post page) |
 | `src/assets/` | CSS, JavaScript, fonts and app icons |
-| `src/_redirects` | Old Pika short links (for example `/opencall2025`) pointing to their posts |
+| `src/_includes/pika-redirects.txt`, `src/redirects.njk` | Old Pika short links (for example `/opencall2025`), feed addresses and preview links, built into `_redirects` |
 | `src/sw.js`, `src/manifest.webmanifest` | Offline support and the "DDA HQ" app install |
 | `scripts/import-pika.mjs` | Turns a Pika JSON export into the posts and pages above |
 | `src/apps/dome-layout/` | DDA Dome Layout calculator (served at `/tools/apps/dome-layout/`) |
@@ -25,6 +25,11 @@ Open `/admin/` on the site (for example https://dda-web.element-ag6xj.workers.de
 **Sign In Using Access Token** with a GitHub token that can write to this repository. New posts are Markdown
 files in `src/content/blog/`; the Pika posts and the pages can be edited as HTML. Every save is a commit,
 and Cloudflare publishes it in 1–2 minutes. Settings: `src/admin/config.yml`.
+
+Drafts and scheduled posts (dated in the future) are not published; they get a shareable preview page at
+`/preview/<preview_key>/` (noindex). `.github/workflows/scheduled-posts.yml` checks every 15 minutes and makes a
+small commit when a scheduled post is due, so Cloudflare rebuilds the site. The “Send as newsletter” switch is
+saved with each post and will be used once a newsletter service is connected.
 
 Pika's page variables work in every post and page, e.g. `{{ posts_by_year limit: 10 tag: "touring_dome" }}`,
 `{{ photos }}`, `{{ table_of_contents }}`, `{{ newsletter_subscription_form }}` — see `src/_lib/pika-variables.js`.

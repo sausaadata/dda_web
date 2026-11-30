@@ -1,6 +1,9 @@
 ---
 layout: base.njk
 ---
+{%- if isPreview %}
+<p class="preview-note">Preview — {{ "this draft is not published yet" if draft else ("this post will be published on " + (page.date | longDate)) }}. Only people with this link can see it.</p>
+{%- endif %}
 <article class="site-post">
   <header><h1 class="page-title">{{ title }}</h1></header>
   <div class="trix-content">
