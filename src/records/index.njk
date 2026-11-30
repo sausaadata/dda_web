@@ -5,36 +5,61 @@ bodyClass: tool-page records-page
 permalink: /records/
 description: "Dirty Deal Audio records: listen and download in FLAC and MP3, name your price."
 ---
-<iframe class="records-frame" src="/records/app/" title="Dirty Deal Audio records" allow="autoplay; clipboard-write; fullscreen"></iframe>
+<iframe class="records-frame" src="/records/app/" title="Dirty Deal Audio records" allow="autoplay; clipboard-write; fullscreen" scrolling="no"></iframe>
 <script>
-  // The music site (Faircamp) comes from the same address, so it can take the site's font and lose
-  // its own title bar and footer here; it keeps its search ("Browse") and its player.
+  // The music site (Faircamp) is served from the same address, so this page can restyle it: the site's
+  // font and sizes, the full column width, no title bar, footer or search. The frame grows with its
+  // content (no inner scrolling), and Faircamp's player bar is kept at the bottom of the screen.
   (() => {
     const f = document.querySelector(".records-frame");
     const css = `
-      body, button, input { font-family: "IBM Plex Mono", ui-monospace, monospace !important; }
-      .layout > header #logo, .layout > footer { display: none !important; }
-      .layout > header { justify-content: flex-end; }
-      .home_image { display: none !important; }
-      /* only the music: no intro text on the front page */
-      main > .page:has(.page_split) { display: none !important; }
-      /* three albums per row on wider screens */
-      @media (min-width: 40rem) {
-        .page_grid > div { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 2rem 1.5rem !important; }
-        .page_grid .release { width: auto !important; max-width: none !important; margin: 0 !important; }
-        .page_grid .release img { width: 100% !important; height: auto !important; }
-      }`;
+      html, body, .layout { min-height: 0 !important; height: auto !important; overflow: hidden !important; scroll-behavior: auto !important; }
+      body { background: #000 !important; }
+      body, button, input, select { font-family: "IBM Plex Mono", ui-monospace, monospace !important; }
+      .layout > header, .layout > footer, #browser, .home_image, .js_notice { display: none !important; }
+      main > .page:has(.page_split.home_split, .home_image) { display: none !important; }
+      /* the same column as the rest of the site: content from edge to edge */
+      main, main > .page, .page_center, .page_grid, .page_split { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; margin-right: 0 !important; max-width: none !important; width: 100% !important; }
+      main > .page:first-child { padding-top: 0 !important; margin-top: 0 !important; }
+      h1 { font-weight: 700 !important; }
+      .page_grid > div { margin: 0 !important; max-width: none !important; width: 100% !important; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 27px 18px !important; }
+      .page_grid .release { width: auto !important; max-width: none !important; margin: 0 !important; }
+      .page_grid .release img { width: 100% !important; height: auto !important; aspect-ratio: 1; object-fit: cover; }
+      @media (max-width: 520px) { .page_grid > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+      /* the player bar: placed by this page at the bottom of the visible screen */
+      .docked_player { position: absolute !important; bottom: auto !important; top: var(--dock-top, 0px) !important; }`;
+
+    let doc = null;
+    const fit = () => {
+      if (!doc) return;
+      f.style.height = doc.documentElement.scrollHeight + "px";
+      placePlayer();
+    };
+    const placePlayer = () => {
+      const player = doc && doc.querySelector(".docked_player");
+      if (!player) return;
+      const r = f.getBoundingClientRect();
+      const bottom = Math.min(window.innerHeight - r.top, r.height); // lowest visible point inside the frame
+      doc.documentElement.style.setProperty("--dock-top", Math.max(0, bottom - player.offsetHeight) + "px");
+    };
+
     f.addEventListener("load", () => {
       try {
-        const d = f.contentDocument;
-        const fonts = d.createElement("link"); fonts.rel = "stylesheet"; fonts.href = "/assets/css/fonts.css";
-        const s = d.createElement("style"); s.textContent = css;
-        d.head.append(fonts, s);
+        doc = f.contentDocument;
+        const fonts = doc.createElement("link"); fonts.rel = "stylesheet"; fonts.href = "/assets/css/fonts.css";
+        const s = doc.createElement("style"); s.textContent = css;
+        doc.head.append(fonts, s);
+        new ResizeObserver(fit).observe(doc.body);
+        new MutationObserver(placePlayer).observe(doc.body, { attributes: true, subtree: true, attributeFilter: ["class", "style", "hidden"] });
+        fit();
         // keep the address bar in step, so a shared link opens the same album
         const sub = f.contentWindow.location.pathname.replace(/^\/records\/app\/?/, "").replace(/index\.html$/, "");
         history.replaceState(null, "", "/records/" + (sub ? "#" + sub : ""));
+        if (sub) window.scrollTo({ top: 0 });
       } catch (_) {}
     });
+    window.addEventListener("scroll", placePlayer, { passive: true });
+    window.addEventListener("resize", () => { fit(); placePlayer(); });
     // /records/#soft-silk/ opens that album
     if (location.hash.length > 1) f.src = "/records/app/" + location.hash.slice(1);
   })();
