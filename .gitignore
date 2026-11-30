@@ -4,3 +4,9 @@ _site/
 # raw exports from Pika stay out of the repository (they hold account data)
 exports/
 *.zip
+
+# Faircamp build output and audio (kept in R2, not in git)
+records/site/.faircamp_build/
+records/site/.faircamp_cache/
+*.flac
+*.wav
