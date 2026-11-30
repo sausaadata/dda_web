@@ -4,6 +4,7 @@
 // posts, pages and redirects generated from it are.
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 
 const file = process.argv[2];
 if (!file) {
@@ -21,8 +22,27 @@ for (const { post_id, tag_id } of data.post_tags) (tagsOf[post_id] ||= []).push(
 // Pika stores dates as "YYYY-MM-DD HH:MM:SS" in UTC.
 const iso = (s) => (s ? s.replace(" ", "T") + "Z" : null);
 
+// Local copies of Pika's images (made by scripts/fetch-pika-media.py); without the map, images stay on Pika.
+const mapFile = path.join(root, "scripts", "media-map.json");
+const media = fs.existsSync(mapFile) ? JSON.parse(fs.readFileSync(mapFile, "utf8")) : {};
+
+function localImage(tag) {
+  let key = (tag.match(/s3:\/\/pika-production\/([a-z0-9]+)/) || [])[1];
+  if (!key) {
+    const src = (tag.match(/\ssrc="([^"]+)"/) || [])[1] || "";
+    if (src.includes("/rails/active_storage/"))
+      key = "rails-" + crypto.createHash("sha1").update(src.split("/rails/")[1]).digest("hex").slice(0, 16);
+  }
+  const m = key && media[key];
+  if (!m) return tag;
+  const alt = (tag.match(/\salt="([^"]*)"/) || [])[1] || "";
+  const srcset = m.small ? ` srcset="${m.small} 640w, ${m.src} ${m.width}w" sizes="auto, (max-width: 720px) 100vw, 680px"` : "";
+  return `<img src="${m.src}"${srcset} width="${m.width}" height="${m.height}" alt="${alt}" loading="lazy" decoding="async">`;
+}
+
 function cleanHtml(html) {
   return (html || "")
+    .replace(/<img\b[^>]*>/g, localImage)
     // links to our own posts that point at pika.page or the old domain become site-relative
     .replace(/https?:\/\/pika\.page\/posts\//g, "/posts/")
     // files Pika serves itself (animated GIFs and other originals) keep loading from pika.page

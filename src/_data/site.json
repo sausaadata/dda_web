@@ -3,7 +3,7 @@
   "appName": "DDA HQ",
   "url": "https://www.dda.lv",
   "description": "Dirty Deal Audio: immersive audio studio, touring Ambisonics dome and artist residency at Laidi Palace, Latvia.",
-  "logo": "https://cdn.u.pika.page/EDLoEy98ewkEtK4YyLGCtUiOSYqFJWy_QLnIoRTMewA/s:300:300/fn:lacisaiztelevizorijaa/plain/s3://pika-production/sm5tmq5zpb9bgju6i4c01vbsc256",
+  "logo": "/assets/logo.png",
   "replyByEmail": "https://letterbird.co/dirtydealaudio",
   "nav": [
     {
@@ -51,17 +51,17 @@
     {
       "label": "Pixelfed",
       "href": "https://pixelfed.social/dirtydealaudio",
-      "icon": "https://cdn.u.pika.page/9O7CKgO_vMkrMmaxPF5KJpdSevahbBcp0fvaUO56FXQ/s:1800:1400/fn:output-onlinepngtools48/plain/s3://pika-production/14etsonfd0ee0eygw33zms66mqo4"
+      "icon": "/assets/icons/pixelfed.png"
     },
     {
       "label": "Calendar",
       "href": "https://calendar.google.com/calendar/u/0/embed?height=600&wkst=1&ctz=Europe/Riga&showTitle=0&showCalendars=0&title=DDA+residency+and+event+calendar&src=NWE5NGRiZTRjMmU2OGY2ZTkzMzVhZjRmY2RiNzJlNTYxNGJkZWFlODYyNDI5MWQ0ZDE5MmRhMjhmNzgxMjhlYkBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&color=%23a79b8e",
-      "icon": "https://cdn.u.pika.page/kD7gPTXt7u_neNJgr2qC7oHIMuQF7xngmoQxXKGVv1Y/s:1800:1400/fn:icons8-calendar-app-48/plain/s3://pika-production/y3kgpn0mkdpo2b2ibhp38znj5izc"
+      "icon": "/assets/icons/calendar.png"
     },
     {
       "label": "Mastodon",
       "href": "https://mastodon.social/@dirtydealaudio",
-      "icon": "https://cdn.u.pika.page/iq2Z-fe-77L-xxfrTmX8LA0qKfmAlllN9PGR3KNRlLE/s:1800:1400/fn:icons8-mastodon-48/plain/s3://pika-production/60mtppmwfqo09sxlck7zanjdbd5d"
+      "icon": "/assets/icons/mastodon.png"
     }
   ],
   "newsletterText": "To stay connected and up to date with DDA activities, <strong>we welcome you to subscribe to our mailing list.</strong> Not more than once a month we will email you about our upcoming open calls, workshops and presentations dates, touring dome events, new tutorials, discoveries and other relevant news."
