@@ -4,8 +4,6 @@ bodyClass: home
 ---
 <div class="site-page">
   <div class="trix-content">
-    {{ content | safe }}
+    {{ content | pika(collections.posts, site) | safe }}
   </div>
-  <hr>
-  {% include "subscribe.njk" %}
 </div>
