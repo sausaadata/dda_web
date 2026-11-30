@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>DDA HQ admin</title>
+  <link href="/admin/config.yml" type="application/yaml" rel="cms-config-url">
+</head>
+<body>
+  <!-- Sveltia CMS (MIT licence), served from this site: https://github.com/sveltia/sveltia-cms -->
+  <script src="/admin/sveltia-cms.js"></script>
+  <script>
+    // Show posts and pages in the editor's preview with the site's own look.
+    if (window.CMS) {
+      CMS.registerPreviewStyle("/assets/css/fonts.css");
+      CMS.registerPreviewStyle("/assets/css/style.css");
+    }
+  </script>
+</body>
+</html>

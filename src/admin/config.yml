@@ -1,0 +1,143 @@
+# DDA HQ admin panel (Sveltia CMS). Every save is a commit to GitHub; Cloudflare then
+# rebuilds the site, so changes are online about 1–2 minutes later.
+backend:
+  name: github
+  repo: sausaadata/dda_web
+  branch: site-v1
+  # Sign in with a GitHub personal access token (no extra login server needed).
+  auth_methods: [token]
+  commit_messages:
+    create: "Add {{collection}} “{{slug}}” (admin panel)"
+    update: "Update {{collection}} “{{slug}}” (admin panel)"
+    delete: "Delete {{collection}} “{{slug}}” (admin panel)"
+    uploadMedia: "Upload “{{path}}” (admin panel)"
+    deleteMedia: "Delete “{{path}}” (admin panel)"
+
+site_url: https://www.dda.lv
+logo:
+  src: /assets/logo.png
+
+# Photos uploaded in the editor go here; they are turned into WebP, at most 1200 px wide,
+# like all the other photos on the site.
+media_folder: src/assets/media/uploads
+public_folder: /assets/media/uploads
+media_libraries:
+  default:
+    config:
+      max_file_size: 30000000
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 1200
+          height: 2400
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  - name: posts
+    label: Posts
+    label_singular: Post
+    description: New blog posts. Switch on “Draft” to save a post without publishing it.
+    folder: src/content/blog
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} — {{date | date('YYYY-MM-DD')}}{{draft | ternary(' (draft)', '')}}"
+    sortable_fields: [date, title]
+    view_filters:
+      - { label: Drafts, field: draft, pattern: true }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Publish date, widget: datetime, time_format: "HH:mm" }
+      - { name: draft, label: Draft (not on the site yet), widget: boolean, default: false, required: false }
+      - name: topics
+        label: Tags
+        widget: select
+        multiple: true
+        required: false
+        hint: Posts with a tag also show on that tag's page and in the lists on Residency, Touring dome and other pages.
+        options: [events, residents, residents2025, residents2026, opencall, touring_dome, guests, guests2025, guests2026, tutorials, aw2026, ambisonicsweekend]
+      - { name: excerpt, label: Short summary (optional), widget: text, required: false }
+      - { name: body, label: Text, widget: richtext }
+
+  - name: pika_posts
+    label: Posts from Pika (archive)
+    label_singular: Archived post
+    description: The 40 posts moved from the Pika site. Their text is HTML; edit it carefully.
+    folder: src/content/posts
+    extension: html
+    format: frontmatter
+    create: false
+    delete: false
+    slug: "{{slug}}"
+    summary: "{{title}} — {{date | date('YYYY-MM-DD')}}"
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Publish date, widget: datetime }
+      - { name: updated, label: Last updated, widget: datetime, required: false }
+      - { name: slug, label: Address (after /posts/), widget: string, hint: "Changing it breaks links to the post." }
+      - name: topics
+        label: Tags
+        widget: select
+        multiple: true
+        required: false
+        options: [events, residents, residents2025, residents2026, opencall, touring_dome, guests, guests2025, guests2026, tutorials, aw2026, ambisonicsweekend]
+      - { name: excerpt, label: Short summary, widget: hidden }
+      - { name: body, label: Text (HTML), widget: code, default_language: html, output_code_only: true, allow_language_selection: false }
+
+  - name: pages
+    label: Pages
+    label_singular: Page
+    description: About, Residency, Touring dome, Tutorials and the other pages. Their text is HTML.
+    folder: src/content/pages
+    extension: html
+    format: frontmatter
+    create: false
+    delete: false
+    identifier_field: title
+    summary: "{{title}} ({{permalink}})"
+    fields:
+      - { name: title, label: Title, widget: string, required: false }
+      - { name: slug, label: Slug, widget: hidden }
+      - { name: permalink, label: Address, widget: hidden }
+      - { name: layout, label: Layout, widget: hidden }
+      - { name: date, label: Date, widget: hidden }
+      - { name: updated, label: Updated, widget: hidden }
+      - { name: body, label: Text (HTML), widget: code, default_language: html, output_code_only: true, allow_language_selection: false }
+
+  - name: settings
+    label: Site settings
+    files:
+      - name: site
+        label: Menu, footer and newsletter text
+        file: src/_data/site.json
+        format: json
+        fields:
+          - { name: title, label: Site name, widget: string }
+          - { name: appName, label: App name (when installed), widget: string }
+          - { name: url, label: Site address, widget: string }
+          - { name: description, label: Site description (for search engines), widget: text }
+          - { name: logo, label: Logo, widget: image }
+          - { name: replyByEmail, label: “Reply by email” link, widget: string }
+          - name: nav
+            label: Menu
+            widget: list
+            summary: "{{label}} → {{href}}"
+            fields:
+              - { name: label, label: Text, widget: string }
+              - { name: href, label: Link, widget: string }
+          - name: footerLinks
+            label: Footer links
+            widget: list
+            summary: "{{label}}"
+            fields:
+              - { name: label, label: Text, widget: string }
+              - { name: href, label: Link, widget: string }
+              - { name: icon, label: Icon, widget: image }
+          - { name: newsletterText, label: Newsletter text (HTML), widget: text }

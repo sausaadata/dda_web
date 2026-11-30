@@ -10,6 +10,11 @@ export default function (eleventyConfig) {
   // Tools (stand-alone apps such as DDA Dome Layout) are copied as they are, to /tools/apps/<name>/,
   // and shown inside site pages (src/tools/<name>.njk).
   eleventyConfig.addPassthroughCopy({ "src/apps": "tools/apps" });
+  // Admin panel (Sveltia CMS): the editor's page and settings, and the editor itself from npm.
+  eleventyConfig.addPassthroughCopy({ "src/admin": "admin" });
+  eleventyConfig.ignores.add("src/admin/**");
+  eleventyConfig.addPassthroughCopy({ "node_modules/@sveltia/cms/dist/sveltia-cms.js": "admin/sveltia-cms.js" });
+  eleventyConfig.addPassthroughCopy({ "node_modules/@sveltia/cms/dist/chunks/*.js": "admin/chunks" });
   eleventyConfig.ignores.add("src/apps/**");
   const fontDir = "node_modules/@fontsource/ibm-plex-mono/files/";
   for (const sub of ["latin", "latin-ext"])
@@ -19,14 +24,13 @@ export default function (eleventyConfig) {
         eleventyConfig.addPassthroughCopy({ [fontDir + f]: `assets/fonts/${f}` });
       }
 
-  // Posts, newest first.
-  eleventyConfig.addCollection("posts", (api) =>
-    api.getFilteredByTag("post").sort((a, b) => b.date - a.date)
-  );
+  // Posts, newest first (drafts from the admin panel are left out).
+  const published = (api) => api.getFilteredByTag("post").filter((p) => !p.data.draft).sort((a, b) => b.date - a.date);
+  eleventyConfig.addCollection("posts", (api) => published(api));
   // Every topic used by a post, with its posts (for /tag/<name>/ pages).
   eleventyConfig.addCollection("topics", (api) => {
     const map = new Map();
-    for (const p of api.getFilteredByTag("post").sort((a, b) => b.date - a.date))
+    for (const p of published(api))
       for (const t of p.data.topics || []) map.set(t, [...(map.get(t) || []), p]);
     return [...map].map(([name, posts]) => ({ name, posts })).sort((a, b) => a.name.localeCompare(b.name));
   });

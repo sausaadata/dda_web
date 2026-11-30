@@ -19,6 +19,13 @@ This first version is a copy of the current Pika site: the same menu, posts, pag
 | `src/tools/index.njk` | The Tools page: shows the calculator inside the site, at `/tools/` |
 | `scripts/import-dome-layout.mjs` | Brings a new version of the Dome Layout calculator (from Claude) into the app |
 
+## Admin panel
+
+Open `/admin/` on the site (for example https://dda-web.element-ag6xj.workers.dev/admin/) and choose
+**Sign In Using Access Token** with a GitHub token that can write to this repository. New posts are Markdown
+files in `src/content/blog/`; the Pika posts and the pages can be edited as HTML. Every save is a commit,
+and Cloudflare publishes it in 1–2 minutes. Settings: `src/admin/config.yml`.
+
 ## Run it on your computer
 
 Needs [Node.js](https://nodejs.org) 18 or newer.
