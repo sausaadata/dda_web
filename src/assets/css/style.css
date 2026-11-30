@@ -153,3 +153,6 @@ figcaption { font-size: 14.875px; color: var(--muted); text-align: center; margi
 .toc ul { list-style: none; padding: 0; }
 .search-form { display: flex; gap: 9px; margin: 0 0 var(--gap); }
 .search-form input[type=search] { flex: 1; height: 36px; padding: 0 9px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: var(--radius); font: inherit; }
+
+/* Records: the music site (Faircamp) in a screen-high frame, so its player bar stays in view */
+.records-frame { display: block; width: 100%; height: calc(100vh - 40px); min-height: 560px; border: 0; background: #000; }

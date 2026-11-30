@@ -40,6 +40,11 @@ npm start
 
 Then open http://localhost:8080. The finished site is built into `_site/` with `npm run build`.
 
+## Records (music)
+
+`/records/` shows the Faircamp music site inside the page. The Worker in `worker/index.js` (configured in
+`wrangler.jsonc`) serves it at `/records/app/` from the R2 bucket `dda-records`; see `records/README.md`.
+
 ## Hosting
 
 `_site/` is a plain static site. It is ready for Cloudflare Pages or Netlify:

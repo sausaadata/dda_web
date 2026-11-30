@@ -1,7 +1,7 @@
 // DDA HQ web app — service worker.
 // Pages: network first, the saved copy when offline. Site files (CSS, JS, fonts, icons): cache first.
 // Images: cached as they are viewed, up to a limit, so visited posts keep their pictures offline.
-const VERSION = "v9";
+const VERSION = "v10";
 const CORE = `dda-core-${VERSION}`;
 const PAGES = `dda-pages-${VERSION}`;
 const IMAGES = `dda-images-${VERSION}`;
@@ -45,6 +45,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.pathname.startsWith("/records/app/")) return; // music: straight from the network
 
   // Pages: try the network, keep a copy, fall back to the copy or the offline page.
   if (req.mode === "navigate") {

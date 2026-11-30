@@ -1,0 +1,34 @@
+---
+layout: base.njk
+title: Records
+bodyClass: tool-page records-page
+permalink: /records/
+description: "Dirty Deal Audio records: listen and download in FLAC and MP3, name your price."
+---
+<iframe class="records-frame" src="/records/app/" title="Dirty Deal Audio records" allow="autoplay; clipboard-write; fullscreen"></iframe>
+<script>
+  // The music site (Faircamp) comes from the same address, so it can take the site's font and lose
+  // its own title bar and footer here; it keeps its search ("Browse") and its player.
+  (() => {
+    const f = document.querySelector(".records-frame");
+    const css = `
+      body, button, input { font-family: "IBM Plex Mono", ui-monospace, monospace !important; }
+      .layout > header #logo, .layout > footer { display: none !important; }
+      .layout > header { justify-content: flex-end; }
+      .home_image { display: none !important; }`;
+    f.addEventListener("load", () => {
+      try {
+        const d = f.contentDocument;
+        const fonts = d.createElement("link"); fonts.rel = "stylesheet"; fonts.href = "/assets/css/fonts.css";
+        const s = d.createElement("style"); s.textContent = css;
+        d.head.append(fonts, s);
+        // keep the address bar in step, so a shared link opens the same album
+        const sub = f.contentWindow.location.pathname.replace(/^\/records\/app\/?/, "").replace(/index\.html$/, "");
+        history.replaceState(null, "", "/records/" + (sub ? "#" + sub : ""));
+      } catch (_) {}
+    });
+    // /records/#soft-silk/ opens that album
+    if (location.hash.length > 1) f.src = "/records/app/" + location.hash.slice(1);
+  })();
+</script>
+<noscript><p><a href="/records/app/">Open the records</a></p></noscript>
