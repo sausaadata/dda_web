@@ -44,7 +44,9 @@ function cleanHtml(html) {
   return (html || "")
     .replace(/<img\b[^>]*>/g, localImage)
     // links to our own posts that point at pika.page or the old domain become site-relative
-    .replace(/https?:\/\/pika\.page\/posts\//g, "/posts/")
+    // Pika editor attributes that only pointed back at Pika's storage
+    .replace(/<action-text-attachment\b[^>]*>/g, (tag) => tag.replace(/\s(sgid|url)="[^"]*"/g, ""))
+    .replace(/https?:\/\/pika\.page\/(?:preview\/)?posts\//g, "/posts/")
     // files Pika serves itself (animated GIFs and other originals) keep loading from pika.page
     .replace(/https?:\/\/(?:www\.)?dda\.lv\/rails\//g, "https://pika.page/rails/")
     .replace(/(src|href)="\/rails\//g, '$1="https://pika.page/rails/')

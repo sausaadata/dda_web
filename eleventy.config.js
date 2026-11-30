@@ -11,8 +11,6 @@ export default function (eleventyConfig) {
   // and shown inside site pages (src/tools/<name>.njk).
   eleventyConfig.addPassthroughCopy({ "src/apps": "tools/apps" });
   eleventyConfig.ignores.add("src/apps/**");
-  for (const f of ["vt323-latin-400-normal.woff2", "vt323-latin-ext-400-normal.woff2"])
-    eleventyConfig.addPassthroughCopy({ [`node_modules/@fontsource/vt323/files/${f}`]: `assets/fonts/${f}` });
   const fontDir = "node_modules/@fontsource/ibm-plex-mono/files/";
   for (const sub of ["latin", "latin-ext"])
     for (const w of [400, 700])

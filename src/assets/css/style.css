@@ -67,8 +67,10 @@ mark[class^="highlight-bg-"] { color: var(--fg); }
 .highlight-bg-green { background: rgb(14, 84, 44); }
 .highlight-bg-blue { background: rgb(28, 57, 142); }
 .highlight-bg-purple { background: rgb(89, 22, 139); }
-.trix-content iframe { max-width: 100%; width: 100%; aspect-ratio: 4 / 3; height: auto; border: 0; margin: 0 0 var(--gap); }
-.trix-content iframe[src*="youtube"], .trix-content iframe[src*="vimeo"] { aspect-ratio: 16 / 9; }
+.trix-content iframe { max-width: 100%; border: 0; }
+/* video, sound and calendar embeds fill the column; other embeds (the Letterbird contact form) size themselves */
+.trix-content iframe[src*="youtube"], .trix-content iframe[src*="vimeo"], .trix-content iframe[src*="openstreetmap"] { width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0 0 var(--gap); }
+.trix-content iframe[src*="soundcloud"], .trix-content iframe[src*="calendar.google"] { width: 100%; margin: 0 0 var(--gap); }
 .trix-content iframe[src*="soundcloud"] { aspect-ratio: auto; height: 166px; }
 .trix-content iframe[src*="calendar.google"] { aspect-ratio: auto; height: 600px; background: #fff; }
 
@@ -105,17 +107,18 @@ figcaption { font-size: 14.875px; color: var(--muted); text-align: center; margi
 .recent-posts h2 { font-size: 17px; font-weight: 400; margin-bottom: 12px; }
 
 /* newsletter */
+.site-email-subscribe { background: var(--card); border-radius: var(--radius); padding: 27px; text-align: center; }
 .site-email-subscribe p { text-align: justify; margin: 0 0 9px; }
-.newsletter-form { display: flex; gap: 9px; margin: 9px 0 0; }
+.newsletter-form { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; margin: 9px 0 0; }
 .newsletter-form input {
-  flex: 1; min-width: 0; height: 34px; padding: 0 9px;
+  flex: 0 1 280px; min-width: 0; height: 36px; padding: 0 9px;
   background: var(--bg); color: var(--fg);
   border: 1px solid var(--line); border-radius: var(--radius);
-  font: inherit; font-size: 15px;
+  font: inherit; font-size: 14.875px;
 }
 .button {
-  height: 34px; padding: 0 18px; border: 0; border-radius: 999px;
-  background: var(--link); color: #000; font: inherit; font-size: 15px; cursor: pointer;
+  height: 36px; padding: 0 18px; border: 0; border-radius: 999px;
+  background: var(--link); color: #000; font: inherit; font-size: 14.875px; font-weight: 600; cursor: pointer;
 }
 .newsletter-note { color: var(--muted); font-size: 14px; margin-top: 6px; }
 

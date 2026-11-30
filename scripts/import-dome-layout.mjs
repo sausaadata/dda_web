@@ -44,10 +44,21 @@ html.embedded .site-back{display:none}</style>
 `;
 t = head + t;
 
-// 2. Fonts from the site itself, so the calculator also works offline.
+// 2. The site's own font (IBM Plex Mono, self-hosted, so it also works offline) instead of the
+//    pixel font VT323. Plex is about 1.4x larger at the same size, so every font size is scaled
+//    to 72 %, and the 3D labels get matching sizes.
+t = t.replace(/ctx\.font='(\d+)px VT323, "Courier New", monospace'/g,
+  (m, px) => `ctx.font='${Math.round(Number(px) * 0.72)}px "IBM Plex Mono", ui-monospace, monospace'`);
+t = t.replace(/document\.fonts\.load\('(\d+)px VT323'\)/g, "document.fonts.load('17px \"IBM Plex Mono\"')");
 t = t.replace(/<meta name="claude:[^>]*>\s*/g, "");
 t = t.replace(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\s*/g, "");
-t = t.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=VT323[^"]*">/, '<link rel="stylesheet" href="/assets/css/vt323.css">');
+t = t.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=VT323[^"]*">/,
+  '<link rel="stylesheet" href="/assets/css/fonts.css">\n<style>:root{--px:"IBM Plex Mono",ui-monospace,Menlo,monospace!important}</style>');
+// Scale every font size in the calculator's styles and inline style attributes (not its script).
+const scalePx = (css) => css.replace(/(font(?:-size)?\s*:[^;}"]*?)(\d+(?:\.\d+)?)px/g,
+  (m, pre, n) => `${pre}${+(Number(n) * 0.72).toFixed(1)}px`);
+const scriptAt = t.indexOf("<script>", t.indexOf("<main>"));
+t = scalePx(t.slice(0, scriptAt)) + t.slice(scriptAt);
 swap("</style>\n<main>", "</style>\n</head>\n<body>\n<main>", "end of styles");
 
 // 3. Link back to the site at the top.
