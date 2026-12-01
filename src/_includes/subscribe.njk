@@ -1,10 +1,10 @@
 <aside class="site-email-subscribe">
   <small><p>{{ site.newsletterText | safe }}</p></small>
-  {#- The Pika mailing list can't take sign-ups from this site. Until the new newsletter
-      service is chosen, the form opens an email to DDA instead. -#}
+  {#- Sign-ups go to DDA's own mailing list (worker/newsletter.js); see assets/js/app.js. -#}
   <form class="newsletter-form" data-newsletter>
     <label class="visually-hidden" for="newsletter-email">Email address</label>
     <input id="newsletter-email" type="email" name="email" placeholder="name@website.com" required>
+    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
     <button class="button" type="submit">Subscribe</button>
   </form>
 </aside>

@@ -76,7 +76,7 @@ mark[class^="highlight-bg-"] { color: var(--fg); }
 .text-color-purple { color: #dc8add; }
 .trix-content iframe { max-width: 100%; border: 0; }
 /* video, sound and calendar embeds fill the column; other embeds (the Letterbird contact form) size themselves */
-.trix-content iframe[src*="youtube"], .trix-content iframe[src*="vimeo"], .trix-content iframe[src*="openstreetmap"] { width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0 0 var(--gap); }
+.trix-content iframe[src*="youtube"], .trix-content iframe[src*="vimeo"], .trix-content iframe[src*="/videos/embed/"], .trix-content iframe[src*="openstreetmap"] { width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0 0 var(--gap); }
 .trix-content iframe[src*="soundcloud"], .trix-content iframe[src*="calendar.google"] { width: 100%; margin: 0 0 var(--gap); }
 .trix-content iframe[src*="soundcloud"] { aspect-ratio: auto; height: 166px; }
 .trix-content iframe[src*="calendar.google"] { aspect-ratio: auto; height: 600px; background: #fff; }
@@ -128,7 +128,8 @@ figcaption { font-size: 14.875px; color: var(--muted); text-align: center; margi
   height: 36px; padding: 0 18px; border: 0; border-radius: 999px;
   background: var(--link); color: #000; font: inherit; font-size: 14.875px; font-weight: 600; cursor: pointer;
 }
-.newsletter-note { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.newsletter-note { color: var(--muted); font-size: 14.875px; margin: 12px 0 0 !important; text-align: center !important; }
+.newsletter-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
 
 /* footer */
 .user-site-footer { padding-bottom: 45px; }

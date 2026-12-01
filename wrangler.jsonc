@@ -9,7 +9,11 @@
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
     // the website's own pages and files go straight to the assets; only /records/app/ runs the Worker code
-    "run_worker_first": ["/records/app/*"]
+    "run_worker_first": ["/records/app/*", "/newsletter/*"]
   },
+  // R2 also keeps the newsletter's subscriber list (folder "newsletter/", private)
   "r2_buckets": [{ "binding": "RECORDS", "bucket_name": "dda-records" }]
+  // Newsletter email (Cloudflare email sending). Switch on once dda.lv is set up for it in the
+  // Cloudflare dashboard, then remove the // in front of the next line:
+  // , "send_email": [{ "name": "EMAIL" }]
 }

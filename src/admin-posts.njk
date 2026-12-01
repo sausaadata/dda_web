@@ -1,0 +1,6 @@
+---
+permalink: /admin/posts.json
+eleventyExcludeFromCollections: true
+---
+{#- The newest published posts, for the newsletter page of the admin panel (/admin/newsletter.html). -#}
+[{% for p in collections.posts | head(40) %}{"title": {{ p.data.title | dump | safe }}, "url": {{ p.url | dump | safe }}, "date": "{{ p.date | isoDate }}", "newsletter": {{ "true" if p.data.send_as_newsletter else "false" }}}{% if not loop.last %},{% endif %}{% endfor %}]

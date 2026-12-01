@@ -85,11 +85,11 @@ collections:
         read_only: true
         hint: "Drafts and scheduled posts can be seen by anyone with the link /preview/<this code>/ — use “Preview on site” after saving."
       - name: send_as_newsletter
-        label: Send as newsletter (not connected yet)
+        label: Send as newsletter
         widget: boolean
         default: false
         required: false
-        hint: Saved with the post. It will send the post to subscribers once the newsletter service is connected.
+        hint: "Marks the post for the newsletter. After it is published, open dda.lv/admin/newsletter.html to send it to the subscribers (send a test to yourself first)."
       - name: topics
         label: Tags
         widget: select

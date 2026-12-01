@@ -158,7 +158,7 @@ export function renderPikaVariables(html, posts, site) {
     .replace(V("photos"), (m, s) => photos(posts, parseArgs(s)))
     .replace(V("newsletter_subscription_form"), () => `<aside class="site-email-subscribe"><small><p>${site.newsletterText}</p></small>
 <form class="newsletter-form" data-newsletter><label class="visually-hidden" for="newsletter-email">Email address</label>
-<input id="newsletter-email" type="email" name="email" placeholder="name@website.com" required><button class="button" type="submit">Subscribe</button></form></aside>`)
+<input id="newsletter-email" type="email" name="email" placeholder="name@website.com" required><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp"><button class="button" type="submit">Subscribe</button></form></aside>`)
     .replace(/\{\{\s*letterbird_form\b([^}]*)\}\}/g, (m, s) => {
       const a = parseArgs(s);
       return `<script data-letterbirduser="${esc(a.user || "dirtydealaudio")}" data-showheader="${a.showheader ? "true" : "false"}" src="https://letterbird.co/embed/v1.js"></script>`;

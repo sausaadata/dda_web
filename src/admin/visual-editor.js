@@ -21,7 +21,7 @@
     body { margin: 0; padding: 18px 18px 60px; min-height: 300px; }
     body > * { max-width: 680px; margin-left: auto; margin-right: auto; }
     body:focus { outline: none; }
-    action-text-attachment, [data-youtube-video], [data-vimeo-video], iframe, .attachment-gallery { cursor: pointer; }
+    action-text-attachment, [data-youtube-video], [data-vimeo-video], [data-peertube-video], iframe, .attachment-gallery { cursor: pointer; }
     .ve-selected { outline: 3px solid #62a0ea; outline-offset: 2px; }
     iframe { pointer-events: none; }`;
 
@@ -74,7 +74,7 @@
         B("card", "▭", "Card (grey box) on/off"), B("ul", "•", "Bullet list"), B("ol", "1.", "Numbered list"),
         '<span class="ve-sep"></span>',
         B("link", "🔗", "Link"), B("unlink", "<s>🔗</s>", "Remove link"), B("image", "🖼", "Picture"), B("gallery", "▦", "Gallery (several pictures)"),
-        B("video", "▶", "YouTube or Vimeo video"), B("hr", "—", "Dividing line"),
+        B("video", "▶", "Video (YouTube, Vimeo or PeerTube)"), B("hr", "—", "Dividing line"),
         '<span class="ve-sep"></span>',
         B("clear", "⌫A", "Remove text formatting"), B("undo", "↶", "Undo"), B("redo", "↷", "Redo"), B("source", "&lt;/&gt;", "Edit the HTML"),
       ].join("");
@@ -111,7 +111,7 @@
         cmd(doc, "insertHTML", cleanPaste(html));
       });
       body.addEventListener("click", (e) => {
-        const block = e.target.closest("action-text-attachment, [data-youtube-video], [data-vimeo-video], body > iframe, figure");
+        const block = e.target.closest("action-text-attachment, [data-youtube-video], [data-vimeo-video], [data-peertube-video], body > iframe, figure");
         this.closePop();
         if (block && body.contains(block)) { e.preventDefault(); this.blockMenu(block.closest("action-text-attachment") || block); }
       });
@@ -123,7 +123,7 @@
 
     // pictures and videos are moved and removed as whole blocks (their inner code is not typed into)
     protect() {
-      for (const el of this.doc.body.querySelectorAll("action-text-attachment, [data-youtube-video], [data-vimeo-video], iframe, script"))
+      for (const el of this.doc.body.querySelectorAll("action-text-attachment, [data-youtube-video], [data-vimeo-video], [data-peertube-video], iframe, script"))
         el.setAttribute("contenteditable", "false");
     },
 
@@ -363,12 +363,15 @@
         return;
       }
       if (a === "video") {
-        const u = prompt("YouTube or Vimeo address:");
+        const u = (prompt("Video address (YouTube, Vimeo or PeerTube):") || "").trim();
         if (!u) return;
         const yt = u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/), vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-        if (!yt && !vm) { alert("That is not a YouTube or Vimeo address."); return; }
-        const src = yt ? `https://www.youtube-nocookie.com/embed/${yt[1]}` : `https://player.vimeo.com/video/${vm[1]}`;
-        this.insertBlock(`<div ${yt ? "data-youtube-video" : "data-vimeo-video"}=""><iframe src="${src}" width="640" height="360" allowfullscreen="true" allow="autoplay; fullscreen; picture-in-picture" loading="lazy"></iframe></div>`);
+        // PeerTube: https://server/w/<id>, /videos/watch/<id> or /videos/embed/<id>
+        const pt = !yt && !vm && u.match(/^(https:\/\/[^/]+)\/(?:w|videos\/watch|videos\/embed)\/([\w-]+)/);
+        if (!yt && !vm && !pt) { alert("That is not a YouTube, Vimeo or PeerTube video address."); return; }
+        const src = yt ? `https://www.youtube-nocookie.com/embed/${yt[1]}` : vm ? `https://player.vimeo.com/video/${vm[1]}` : `${pt[1]}/videos/embed/${pt[2]}`;
+        const kind = yt ? "data-youtube-video" : vm ? "data-vimeo-video" : "data-peertube-video";
+        this.insertBlock(`<div ${kind}=""><iframe src="${src}" width="640" height="360" allowfullscreen="true" allow="autoplay; fullscreen; picture-in-picture" sandbox="allow-same-origin allow-scripts allow-popups allow-forms" loading="lazy"></iframe></div>`);
       }
     },
 

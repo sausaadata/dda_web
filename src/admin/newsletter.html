@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Newsletter — DDA HQ admin</title>
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    main { max-width: 680px; margin: 0 auto; }
+    section { background: var(--card); border-radius: 8px; padding: 22px; margin: 0 0 22px; }
+    h2 { font-size: 21px; margin: 0 0 12px; }
+    label { display: block; margin: 12px 0 4px; }
+    select, input[type=email], textarea { width: 100%; box-sizing: border-box; background: #000; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; font-size: 15px; }
+    textarea { min-height: 120px; }
+    .row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+    .button[disabled] { opacity: .5; }
+    .button.secondary { background: transparent; color: var(--link); border: 1px solid var(--link); }
+    .msg { margin: 12px 0 0; color: var(--muted); white-space: pre-line; }
+    .warn { background: rgb(113, 84, 18); padding: 12px 16px; border-radius: 8px; margin: 0 0 22px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    td { padding: 4px 6px 4px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+    td button { background: none; border: 0; color: var(--link); cursor: pointer; font: inherit; text-decoration: underline; }
+  </style>
+</head>
+<body>
+<header class="site-header"><a class="site-header-avatar-link" href="/admin/"><img class="avatar" src="/assets/logo.png" alt=""></a>
+  <div><div class="site-title"><a href="/admin/">DDA HQ admin</a></div><nav class="site-nav"><ul><li><a href="/admin/">Posts and pages</a></li><li><a href="/">Site</a></li></ul></nav></div></header>
+<hr>
+<main>
+  <h1 class="page-title">Newsletter</h1>
+  <p id="signin" hidden>Sign in to the <a href="/admin/">admin panel</a> first (on this device), then come back to this page.</p>
+  <div id="app" hidden>
+    <p class="warn" id="noemail" hidden>Email sending is not switched on yet: dda.lv has to be set up for Cloudflare email sending first. Sign-ups are saved meanwhile, and their confirmation emails can be sent later from here.</p>
+
+    <section>
+      <h2>Send a post</h2>
+      <label for="post">Post (★ = marked “Send as newsletter”)</label>
+      <select id="post"></select>
+      <label for="testto">Send a test to</label>
+      <input id="testto" type="email" placeholder="you@example.com" value="kristaps@dda.lv">
+      <div class="row">
+        <button class="button secondary" id="test" type="button">Send test</button>
+        <button class="button" id="send" type="button">Send to all subscribers</button>
+      </div>
+      <p class="msg" id="sendmsg"></p>
+    </section>
+
+    <section>
+      <h2>Subscribers <span id="count"></span></h2>
+      <div class="row" style="margin:0 0 12px">
+        <button class="button secondary" id="export" type="button">Download list (CSV)</button>
+        <button class="button secondary" id="resend" type="button">Send waiting confirmations</button>
+      </div>
+      <table><tbody id="subs"></tbody></table>
+    </section>
+
+    <section>
+      <h2>Add subscribers</h2>
+      <p>For example the Pika mailing list: open the CSV file Pika gave you, or paste addresses (one per line, or anything with email addresses in it). They are added as confirmed subscribers.</p>
+      <input id="csv" type="file" accept=".csv,.txt,text/csv,text/plain">
+      <label for="paste">or paste here</label>
+      <textarea id="paste"></textarea>
+      <div class="row"><button class="button" id="import" type="button">Add</button></div>
+      <p class="msg" id="importmsg"></p>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  // the GitHub token the admin panel (Sveltia CMS) saved on this device
+  let token = null;
+  try { token = JSON.parse(localStorage.getItem("sveltia-cms.user") || "null")?.token || null; } catch (_) {}
+  if (!token) { document.getElementById("signin").hidden = false; return; }
+  document.getElementById("app").hidden = false;
+  const $ = (id) => document.getElementById(id);
+  const api = async (action, body) => {
+    const res = await fetch("/newsletter/admin/" + action, {
+      method: body ? "POST" : "GET",
+      headers: { authorization: "token " + token, "content-type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({ ok: false, message: "Unexpected answer (" + res.status + ")" }));
+    if (res.status === 401) { $("app").hidden = true; $("signin").hidden = false; }
+    return data;
+  };
+  let subs = [];
+
+  async function load() {
+    const data = await api("list");
+    if (!data.ok) { $("subs").innerHTML = `<tr><td>${data.message || "Could not load"}</td></tr>`; return; }
+    $("noemail").hidden = data.emailReady;
+    subs = data.subscribers;
+    const active = subs.filter((s) => s.status === "active").length, pending = subs.filter((s) => s.status === "pending").length;
+    $("count").textContent = `(${active} subscribed${pending ? ", " + pending + " waiting for confirmation" : ""})`;
+    $("subs").innerHTML = subs.map((s) => `<tr><td>${s.email.replace(/</g, "&lt;")}</td><td>${s.status === "active" ? "subscribed" : s.status === "pending" ? "waiting" : "unsubscribed"}</td><td>${s.source || ""}</td><td><button data-remove="${s.email.replace(/"/g, "&quot;")}">remove</button></td></tr>`).join("") || "<tr><td>No subscribers yet.</td></tr>";
+  }
+
+  fetch("/admin/posts.json", { cache: "no-store" }).then((r) => r.json()).then((posts) => {
+    $("post").innerHTML = posts.map((p) => `<option value="${p.url}">${p.newsletter ? "★ " : ""}${p.date.slice(0, 10)} — ${p.title.replace(/</g, "&lt;")}</option>`).join("");
+    const marked = posts.find((p) => p.newsletter);
+    if (marked) $("post").value = marked.url;
+  });
+
+  $("test").onclick = async () => {
+    $("sendmsg").textContent = "Sending a test…";
+    const d = await api("send", { path: $("post").value, test: true, to: $("testto").value.trim() });
+    $("sendmsg").textContent = d.ok ? `Test sent to ${$("testto").value}. Check how it looks, then send to all.` : (d.message || "Failed");
+  };
+  $("send").onclick = async () => {
+    const active = subs.filter((s) => s.status === "active").length;
+    const title = $("post").selectedOptions[0]?.textContent || "";
+    if (!confirm(`Send “${title}” to ${active} subscribers?\n(Anyone who already got this post is skipped.)`)) return;
+    $("send").disabled = true;
+    let d;
+    do {
+      d = await api("send", { path: $("post").value });
+      $("sendmsg").textContent = d.message || `Sent ${d.alreadySent} of ${d.total}…` + (d.failed?.length ? "\nProblems:\n" + d.failed.join("\n") : "");
+    } while (d.ok && !d.done);
+    if (d.ok) $("sendmsg").textContent = `Done: “${d.title}” went to ${d.alreadySent} subscribers.`;
+    $("send").disabled = false;
+  };
+  $("resend").onclick = async () => {
+    let d;
+    do { d = await api("resend-confirmations", {}); $("sendmsg").textContent = ""; } while (d.ok && d.left > 0);
+    alert(d.ok ? "Confirmation emails sent." : d.message || "Failed");
+    load();
+  };
+  $("export").onclick = () => {
+    const csv = "email,status,source,signed up,confirmed\n" + subs.map((s) => [s.email, s.status, s.source || "", s.created || "", s.confirmed || ""].join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "dda-newsletter-subscribers.csv";
+    a.click();
+  };
+  $("subs").onclick = async (e) => {
+    const email = e.target.dataset.remove;
+    if (!email || !confirm(`Remove ${email} from the list?`)) return;
+    await api("remove", { email });
+    load();
+  };
+  $("import").onclick = async () => {
+    let text = $("paste").value;
+    const file = $("csv").files[0];
+    if (file) text += "\n" + (await file.text());
+    const emails = [...new Set((text.match(/[^\s,;:"'<>()]+@[^\s,;:"'<>()]+\.[a-z]{2,}/gi) || []).map((e) => e.toLowerCase()))];
+    if (!emails.length) { $("importmsg").textContent = "No email addresses found."; return; }
+    if (!confirm(`Add ${emails.length} addresses as confirmed subscribers?`)) return;
+    const d = await api("import", { emails, source: file ? "pika" : "added" });
+    $("importmsg").textContent = d.ok ? `Added ${d.added}; skipped ${d.skipped} (already on the list, unsubscribed, or not valid).` : d.message || "Failed";
+    $("paste").value = ""; $("csv").value = "";
+    load();
+  };
+  load();
+})();
+</script>
+</body>
+</html>

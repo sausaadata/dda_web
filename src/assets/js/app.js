@@ -74,13 +74,28 @@ updateOnline();
   });
 })();
 
-// Newsletter: until the new mailing-list service is set up, a sign-up opens an email to DDA.
+// Newsletter: sign-ups go to DDA's own mailing list (the site's Worker, /newsletter/subscribe),
+// which sends a confirmation email.
 document.querySelectorAll("form[data-newsletter]").forEach((form) => {
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const email = form.querySelector("input[type=email]").value.trim();
-    const subject = encodeURIComponent("Newsletter sign-up");
-    const body = encodeURIComponent(`Please add ${email} to the DDA mailing list.`);
-    window.location.href = `mailto:kristaps@dda.lv?subject=${subject}&body=${body}`;
+    const btn = form.querySelector("button");
+    let note = form.parentElement.querySelector(".newsletter-note");
+    if (!note) { note = document.createElement("p"); note.className = "newsletter-note"; form.after(note); }
+    btn.disabled = true;
+    note.textContent = "Sending…";
+    try {
+      const res = await fetch("/newsletter/subscribe", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: form.querySelector("input[type=email]").value.trim(), website: form.querySelector("[name=website]")?.value || "" }),
+      });
+      const data = await res.json();
+      note.textContent = data.message || (data.ok ? "Thank you!" : "Something went wrong, please try again.");
+      if (data.ok) form.reset();
+    } catch (_) {
+      note.textContent = "No connection — please try again later.";
+    }
+    btn.disabled = false;
   });
 });

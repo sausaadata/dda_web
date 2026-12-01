@@ -1,5 +1,8 @@
 // dda-web Worker: the website's own files (built by Eleventy into _site/) come from static assets;
-// the music site (Faircamp build in the R2 bucket "dda-records", folder "site/") is served at /records/app/.
+// the music site (Faircamp build in the R2 bucket "dda-records", folder "site/") is served at /records/app/;
+// the mailing list (worker/newsletter.js) answers at /newsletter/.
+import { newsletter } from "./newsletter.js";
+
 const APP = "/records/app/";
 
 async function fromR2(request, env, url) {
@@ -31,6 +34,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith(APP)) return fromR2(request, env, url);
+    if (url.pathname.startsWith("/newsletter/")) return newsletter(request, env, url);
     return env.ASSETS.fetch(request);
   },
 };
