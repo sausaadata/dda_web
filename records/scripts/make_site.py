@@ -9,8 +9,15 @@ only = set(sys.argv[3:])
 albums = json.load(open(os.path.join(bc, "albums.json")))
 os.makedirs(site, exist_ok=True)
 
+def linkify(text):
+    """Bare web addresses (with http(s):// or starting with www.) become Markdown links,
+    so they are clickable on the music site."""
+    end = r'[^\s<>()\[\]]*[^\s<>()\[\].,;:!?"\']'
+    text = re.sub(r'(?<![<(\[/\w])(https?://' + end + ')', r'<\1>', text or "")
+    return re.sub(r'(?<![<(\[/\w.])(www\.' + end + ')', r'<https://\1>', text)
+
 def eno_block(key, text):
-    text = (text or "").strip()
+    text = linkify(text).strip()
     return f"-- {key}\n{text}\n-- {key}\n" if text else ""
 
 open(os.path.join(site, "site.eno"), "w").write("""title: Dirty Deal Audio Records

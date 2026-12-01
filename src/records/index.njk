@@ -26,6 +26,25 @@ description: "Dirty Deal Audio records: listen and download in FLAC and MP3, nam
       .page_grid .release { width: auto !important; max-width: none !important; margin: 0 !important; }
       .page_grid .release img { width: 100% !important; height: auto !important; aspect-ratio: 1; object-fit: cover; }
       @media (max-width: 520px) { .page_grid > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+      /* album page: the cover across the whole column, the title and buttons below it */
+      .page_split:has(> .cover) { display: block !important; }
+      .page_split > .cover, .page_split > .cover a.image, .page_split > .cover img { display: block !important; width: 100% !important; max-width: none !important; height: auto !important; margin: 0 0 1.5rem !important; }
+      .page_split > .abstract { width: 100% !important; max-width: none !important; padding: 0 !important; }
+      /* the look of the rest of the site: text, links, cards, fields and buttons */
+      body { color: #e0e0e0 !important; }
+      h1 { font-size: 34px !important; line-height: 1.36 !important; }
+      .text, .synopsis { font-size: 17px !important; line-height: 1.6 !important; }
+      main a:not(.image):not(.release a), .text a { color: #62a0ea !important; text-decoration: underline !important; text-underline-offset: 2px !important; }
+      .page_more { background: rgba(224, 224, 224, 0.1) !important; border-radius: 8px !important; padding: 27px !important; margin: 0 0 27px !important; box-sizing: border-box !important; }
+      .page_more > * { background: none !important; backdrop-filter: none !important; padding: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; }
+      .page_more > * + * { margin-top: 1rem !important; }
+      .page_center { padding: 0 !important; display: block !important; }
+      .page_center > div { max-width: none !important; width: 100% !important; margin: 0 0 48px !important; }
+      main > .page:has(.page_center) { padding-top: 0 !important; margin-top: 0 !important; }
+      #confirm_price, .payment { background: rgba(224, 224, 224, 0.1) !important; border-radius: 8px !important; padding: 27px !important; margin: 0 0 27px !important; }
+      main input[type="text"], main input[type="number"] { background: #000 !important; color: #e0e0e0 !important; border: 1px solid rgba(224, 224, 224, 0.2) !important; border-radius: 8px !important; height: 36px !important; box-sizing: border-box !important; font: inherit !important; }
+      main form button, main a.button { background: #62a0ea !important; color: #000 !important; border: 0 !important; border-radius: 999px !important; height: 36px !important; padding: 0 18px !important; font-weight: 600 !important; }
+      .actions.primary .emphasized { background: #62a0ea !important; color: #000 !important; }
       /* the player bar: placed by this page at the bottom of the visible screen */
       .docked_player { position: absolute !important; bottom: auto !important; top: var(--dock-top, 0px) !important; }`;
 
@@ -49,6 +68,11 @@ description: "Dirty Deal Audio records: listen and download in FLAC and MP3, nam
         const fonts = doc.createElement("link"); fonts.rel = "stylesheet"; fonts.href = "/assets/css/fonts.css";
         const s = doc.createElement("style"); s.textContent = css;
         doc.head.append(fonts, s);
+        // the album cover shown large uses the bigger versions Faircamp makes for its zoom view
+        const thumb = doc.querySelector(".page_split > .cover a.image img"), zoom = doc.querySelector("#overlay img");
+        if (thumb && zoom) { thumb.srcset = zoom.srcset; thumb.sizes = f.clientWidth + "px"; }
+        // links in album texts open outside the frame
+        doc.querySelectorAll('a[href^="http"]').forEach((a) => { if (!a.href.startsWith(location.origin)) { a.target = "_blank"; a.rel = "noopener"; } });
         new ResizeObserver(fit).observe(doc.body);
         new MutationObserver(placePlayer).observe(doc.body, { attributes: true, subtree: true, attributeFilter: ["class", "style", "hidden"] });
         fit();
