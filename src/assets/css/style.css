@@ -199,3 +199,8 @@ body.has-mini-player { padding-bottom: 110px; }
 /* Pixelfed and Mastodon posts shown in a page */
 .trix-content [data-pixelfed-post], .trix-content [data-mastodon-post] { margin: 0 0 var(--gap); display: flex; justify-content: center; }
 .trix-content iframe.pixelfed__embed, .trix-content iframe.mastodon-embed { width: 100%; max-width: 500px; border: 0; border-radius: var(--radius); background: #fff; }
+
+/* Gallery (photos from Pixelfed) */
+.gallery-grid figure { margin: 0; }
+.gallery-grid img { cursor: zoom-in; border-radius: 4px; }
+.gallery-note { grid-column: 1 / -1; color: var(--muted); }

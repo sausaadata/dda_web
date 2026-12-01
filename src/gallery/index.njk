@@ -1,0 +1,25 @@
+---
+layout: page.njk
+title: Gallery
+permalink: /gallery/
+description: "Photos from Dirty Deal Audio: the studio at Laidi Palace, the touring dome, residents and events."
+---
+<p>Photos from the studio at Laidi Palace, the touring dome, our residents and events — the newest from our <a href="https://pixelfed.social/dirtydealaudio" target="_blank" rel="noopener">Pixelfed</a>. Click a photo to see it large and go through all of them.</p>
+<div class="photo-grid gallery-grid" data-pixelfed-gallery><p class="gallery-note">Loading photos…</p></div>
+<p><a href="https://pixelfed.social/dirtydealaudio" target="_blank" rel="noopener">More photos on Pixelfed</a></p>
+<script>
+  // The photos come from DDA's Pixelfed account (via /feeds/pixelfed.json); a click opens the site's photo viewer.
+  (() => {
+    const grid = document.querySelector("[data-pixelfed-gallery]");
+    if (!grid) return;
+    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    fetch("/feeds/pixelfed.json").then((r) => r.json()).then((data) => {
+      if (!data.posts || !data.posts.length) throw 0;
+      grid.innerHTML = data.posts.flatMap((p) => p.photos.map((src) =>
+        `<figure><img src="${esc(src)}" alt="${esc(p.text.slice(0, 120))}" loading="lazy" decoding="async">` +
+        `<figcaption hidden>${esc(p.text)}${p.date ? " · " + new Date(p.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""}</figcaption></figure>`)).join("");
+    }).catch(() => {
+      grid.innerHTML = '<p class="gallery-note">The photos could not be loaded right now. See them on <a href="https://pixelfed.social/dirtydealaudio" target="_blank" rel="noopener">Pixelfed</a>.</p>';
+    });
+  })();
+</script>

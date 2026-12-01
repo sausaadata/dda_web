@@ -39,6 +39,10 @@
       "href": "/records/"
     },
     {
+      "label": "Gallery",
+      "href": "/gallery/"
+    },
+    {
       "label": "About",
       "href": "/about/"
     },
