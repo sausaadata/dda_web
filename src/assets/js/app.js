@@ -64,6 +64,7 @@ updateOnline();
     show(start);
     layer.querySelector(".viewer-close").focus();
   }
+  window.ddaViewer = open; // also used by the Records page for album covers
   document.addEventListener("click", (e) => {
     const img = e.target.closest(".trix-content img");
     if (!img || img.closest("a") || img.closest(".footer-links")) return;

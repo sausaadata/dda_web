@@ -71,6 +71,13 @@ description: "Dirty Deal Audio records: listen and download in FLAC and MP3, nam
         // the album cover shown large uses the bigger versions Faircamp makes for its zoom view
         const thumb = doc.querySelector(".page_split > .cover a.image img"), zoom = doc.querySelector("#overlay img");
         if (thumb && zoom) { thumb.srcset = zoom.srcset; thumb.sizes = f.clientWidth + "px"; }
+        // a click on the cover shows it full screen in the site's photo viewer
+        if (thumb && zoom && window.ddaViewer) thumb.closest("a").addEventListener("click", (e) => {
+          e.preventDefault(); e.stopPropagation();
+          const biggest = zoom.srcset.split(",").map((s) => s.trim().split(/\s+/)).sort((x, y) => parseInt(y[1]) - parseInt(x[1]))[0];
+          const img = new Image(); img.src = new URL(biggest ? biggest[0] : zoom.src, f.contentWindow.location.href).href; img.alt = zoom.alt || "";
+          window.ddaViewer([img], 0);
+        }, true);
         // links in album texts open outside the frame
         doc.querySelectorAll('a[href^="http"]').forEach((a) => { if (!a.href.startsWith(location.origin)) { a.target = "_blank"; a.rel = "noopener"; } });
         new ResizeObserver(fit).observe(doc.body);
