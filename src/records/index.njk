@@ -28,6 +28,7 @@ description: "Dirty Deal Audio records: listen and download in FLAC and MP3, nam
       @media (max-width: 520px) { .page_grid > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
       /* album page: the cover across the whole column, the title and buttons below it */
       .page_split:has(> .cover) { display: block !important; }
+      .page_split > .cover a.image { pointer-events: none !important; cursor: default !important; }
       .page_split > .cover, .page_split > .cover a.image, .page_split > .cover img { display: block !important; width: 100% !important; max-width: none !important; height: auto !important; margin: 0 0 1.5rem !important; }
       .page_split > .abstract { width: 100% !important; max-width: none !important; padding: 0 !important; }
       /* the look of the rest of the site: text, links, cards, fields and buttons */
@@ -71,13 +72,6 @@ description: "Dirty Deal Audio records: listen and download in FLAC and MP3, nam
         // the album cover shown large uses the bigger versions Faircamp makes for its zoom view
         const thumb = doc.querySelector(".page_split > .cover a.image img"), zoom = doc.querySelector("#overlay img");
         if (thumb && zoom) { thumb.srcset = zoom.srcset; thumb.sizes = f.clientWidth + "px"; }
-        // a click on the cover shows it full screen in the site's photo viewer
-        if (thumb && zoom && window.ddaViewer) thumb.closest("a").addEventListener("click", (e) => {
-          e.preventDefault(); e.stopPropagation();
-          const biggest = zoom.srcset.split(",").map((s) => s.trim().split(/\s+/)).sort((x, y) => parseInt(y[1]) - parseInt(x[1]))[0];
-          const img = new Image(); img.src = new URL(biggest ? biggest[0] : zoom.src, f.contentWindow.location.href).href; img.alt = zoom.alt || "";
-          window.ddaViewer([img], 0);
-        }, true);
         // links in album texts open outside the frame
         doc.querySelectorAll('a[href^="http"]').forEach((a) => { if (!a.href.startsWith(location.origin)) { a.target = "_blank"; a.rel = "noopener"; } });
         new ResizeObserver(fit).observe(doc.body);
