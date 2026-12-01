@@ -3,7 +3,7 @@ title: TEST TEST
 date: '01:53'
 draft: false
 topics:
-  - events
+  - touring_dome
 excerpt: WE WILL HAVE BEST EVET EVER
 ---
 
