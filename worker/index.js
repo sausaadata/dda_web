@@ -30,11 +30,49 @@ async function fromR2(request, env, url) {
   return new Response(request.method === "HEAD" ? null : obj.body, { headers });
 }
 
+// /records/<album>/ — the Records page opened at that album. Chat apps and social sites read the
+// page's preview tags, so these get the album's cover, title and artist (from its Faircamp page).
+async function albumPage(request, env, url, path) {
+  const slug = path.split("/")[0];
+  const page = await env.ASSETS.fetch(new Request(url.origin + "/records/", request));
+  const obj = await env.RECORDS.get("site/" + slug + "/index.html");
+  if (!obj) return page;
+  const html = await obj.text();
+  const meta = (p) => ((html.match(new RegExp(`<meta (?:property|name)="${p}" content="([^"]*)"`)) || [])[1] || "");
+  const toHere = (u) => u.replace(/^https:\/\/records\.dda\.lv\//, url.origin + APP);
+  const title = meta("og:title") || slug;
+  const alt = meta("og:image:alt"); // "Cover of <title> by <artist>"
+  const artist = (alt.match(/ by (.+)$/) || [])[1] || "";
+  const name = artist ? `${title} — ${artist}` : title;
+  const desc = `Listen to ${name} and download it in FLAC and MP3 for free. Dirty Deal Audio records.`;
+  const image = toHere(meta("og:image"));
+  const set = (value) => ({ element(el) { el.setAttribute("content", value); } });
+  return new HTMLRewriter()
+    .on("title", { element(el) { el.setInnerContent(`${name} — Dirty Deal Audio`); } })
+    .on('meta[name="description"]', set(desc))
+    .on('meta[property="og:title"]', set(name))
+    .on('meta[property="og:description"]', set(desc))
+    .on('meta[property="og:url"]', set(url.origin + "/records/" + slug + "/"))
+    .on('meta[property="og:image"]', set(image))
+    .on('meta[name="twitter:title"]', set(name))
+    .on('meta[name="twitter:description"]', set(desc))
+    .on('meta[name="twitter:image"]', set(image))
+    .on('link[rel="canonical"]', { element(el) { el.setAttribute("href", url.origin + "/records/" + slug + "/"); } })
+    .on('meta[property="og:image:alt"]', set(alt || name))
+    .on("head", { element(el) { el.append('<meta property="og:image:width" content="800"><meta property="og:image:height" content="800">', { html: true }); } })
+    .transform(page);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith(APP)) return fromR2(request, env, url);
     if (url.pathname.startsWith("/newsletter/")) return newsletter(request, env, url);
+    const album = url.pathname.match(/^\/records\/(?!app\/)([\w-]+(?:\/[\w-]+)*)\/?$/);
+    if (album) {
+      if (!url.pathname.endsWith("/")) return Response.redirect(url.origin + url.pathname + "/" + url.search, 301);
+      return albumPage(request, env, url, album[1]);
+    }
     return env.ASSETS.fetch(request);
   },
 };

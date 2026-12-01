@@ -146,7 +146,8 @@
       // keep the address bar in step, so a shared link opens the same album
       if (onRecordsPage() && !mini()) {
         const sub = f.contentWindow.location.pathname.replace(/^\/records\/app\/?/, "").replace(/index\.html$/, "");
-        history.replaceState(history.state, "", "/records/" + (sub ? "#" + sub : ""));
+        if (location.pathname + location.hash !== addressFor(sub)) history.replaceState(history.state, "", addressFor(sub));
+        document.title = (sub ? (doc.querySelector("h1")?.textContent.trim() || "Records") + " — " : "Records — ") + "Dirty Deal Audio";
         if (sub) window.scrollTo({ top: 0 });
       }
     } catch (_) {}
@@ -213,17 +214,23 @@
   }
 
   // ---------- Records page on / off ----------
+  const albumOf = (loc) => {
+    const p = loc.pathname.match(/^\/records\/(?!app\/)(.+\/)$/);
+    return p ? p[1] : loc.hash.length > 1 ? loc.hash.slice(1) : "";
+  };
+  const addressFor = (sub) => "/records/" + sub;
   function enterRecords() {
-    const want = APP + (location.hash.length > 1 ? location.hash.slice(1) : "");
+    const sub = albumOf(location);
+    const want = APP + sub;
     dock.classList.remove("mini");
     document.body.classList.remove("has-mini-player");
     if (!f) create(want);
-    else if (location.hash.length > 1) {
+    else if (sub) {
       try { if (f.contentWindow.location.pathname.replace(/index\.html$/, "") !== want) f.src = want; } catch (_) { f.src = want; }
     }
     else {
       // back on Records with an album open: show its address again
-      try { const sub = f.contentWindow.location.pathname.replace(/^\/records\/app\/?/, "").replace(/index\.html$/, ""); if (sub) history.replaceState(history.state, "", "/records/#" + sub); } catch (_) {}
+      try { const now = f.contentWindow.location.pathname.replace(/^\/records\/app\/?/, "").replace(/index\.html$/, ""); if (now) history.replaceState(history.state, "", addressFor(now)); } catch (_) {}
     }
     requestAnimationFrame(fit);
   }
@@ -255,9 +262,11 @@
       if (onRecordsPage()) { history.pushState(null, "", url.href); enterRecords(); return; }
       location.hash = url.hash; return;
     }
-    // "Records" while on Records: back to the list of albums
-    if (url.pathname === location.pathname && onRecordsPage() && push && !url.hash) {
-      if (f) f.src = APP; history.replaceState(null, "", "/records/"); window.scrollTo({ top: 0 }); return;
+    // on Records, other Records addresses only change the album in the frame ("Records" = the list)
+    if (onRecordsPage() && f && url.pathname.startsWith("/records/") && !url.pathname.startsWith(APP)) {
+      const sub = albumOf(url);
+      if (push) history.pushState(null, "", addressFor(sub));
+      f.src = APP + sub; window.scrollTo({ top: 0 }); return;
     }
     let res, html;
     try {
@@ -305,7 +314,12 @@
     go(url.href, true);
   });
   window.addEventListener("popstate", () => {
-    if (onRecordsPage() && location.pathname === "/records/") { enterRecords(); return; }
+    if (onRecordsPage() && location.pathname.startsWith("/records/")) {
+      const sub = albumOf(location);
+      try { if (f && f.contentWindow.location.pathname.replace(/index\.html$/, "") !== APP + sub) f.src = APP + sub; } catch (_) {}
+      if (!f) enterRecords();
+      return;
+    }
     go(location.href, false);
   });
   history.scrollRestoration = "manual";
