@@ -195,3 +195,7 @@ figcaption { font-size: 14.875px; color: var(--muted); text-align: center; margi
 .records-dock.mini .records-frame { max-width: var(--col); margin: 0 auto; }
 .records-dock-close { background: none; border: 0; color: var(--fg); font: 400 24px/1 "IBM Plex Mono", monospace; cursor: pointer; padding: 0 4px; }
 body.has-mini-player { padding-bottom: 110px; }
+
+/* Pixelfed and Mastodon posts shown in a page */
+.trix-content [data-pixelfed-post], .trix-content [data-mastodon-post] { margin: 0 0 var(--gap); display: flex; justify-content: center; }
+.trix-content iframe.pixelfed__embed, .trix-content iframe.mastodon-embed { width: 100%; max-width: 500px; border: 0; border-radius: var(--radius); background: #fff; }
