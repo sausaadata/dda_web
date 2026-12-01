@@ -42,6 +42,14 @@
     main input[type="text"], main input[type="number"] { background: #000 !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, 0.2) !important; border-radius: 8px !important; height: 36px !important; box-sizing: border-box !important; font: inherit !important; }
     main form button, main a.button { background: #62a0ea !important; color: #000 !important; border: 0 !important; border-radius: 999px !important; height: 36px !important; padding: 0 18px !important; font-weight: 600 !important; }
     .actions.primary .emphasized { background: #62a0ea !important; color: #000 !important; }
+    /* player bar: a thicker timeline, easier to grab and move */
+    .docked_player .timeline { height: 22px !important; margin-bottom: 0 !important; }
+    .docked_player .timeline .base, .docked_player .timeline .progress { height: 8px !important; bottom: 7px !important; }
+    .docked_player .timeline .base { background: rgba(255, 255, 255, 0.15) !important; }
+    .docked_player { background: #000 !important; border: 0 !important; box-shadow: none !important; }
+    .docked_player .timeline:hover > div, .docked_player .timeline.focus:not(.focus_from_click) > div { height: 12px !important; bottom: 5px !important; }
+    /* download page: only the download links */
+    .download_hints { display: none !important; }
     /* track names are plain text, not links (the play buttons play them) */
     main .track a.title, main .docked_player a.title, .docked_player .track_info a { pointer-events: none !important; cursor: default !important; color: #fff !important; text-decoration: none !important; }
     /* "Listen next": three small covers in a row */
@@ -78,7 +86,7 @@
   const mini = () => dock.classList.contains("mini");
 
   // the small bar's own controls (shown only while the player is small)
-  dock.innerHTML = `<div class="records-dock-bar"><a href="/records/" class="records-dock-open">♫ Records</a><button type="button" class="records-dock-close" aria-label="Stop the music and close the player">×</button></div>`;
+  dock.innerHTML = `<div class="records-dock-bar"><a href="/records/" class="records-dock-open">← Back to Records</a><button type="button" class="records-dock-close" aria-label="Stop the music and close the player">×</button></div>`;
   dock.querySelector(".records-dock-close").addEventListener("click", () => close());
 
   function close() {

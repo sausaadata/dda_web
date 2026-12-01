@@ -190,7 +190,7 @@ figcaption { font-size: 14.875px; color: var(--muted); text-align: center; margi
 /* Records player: on the Records page in the column; on other pages, while music plays, a small bar */
 .records-dock:not(.active) { display: none; }
 .records-dock-bar { display: none; }
-.records-dock.mini { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; max-width: none; margin: 0; background: #000; border-top: 1px solid var(--line); padding: 4px 18px env(safe-area-inset-bottom); }
+.records-dock.mini { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; max-width: none; margin: 0; background: #000; border-top: 0; padding: 4px 18px env(safe-area-inset-bottom); }
 .records-dock.mini .records-dock-bar { display: flex; justify-content: space-between; align-items: center; max-width: var(--col); margin: 0 auto; font-size: 14px; }
 .records-dock.mini .records-frame { max-width: var(--col); margin: 0 auto; }
 .records-dock-close { background: none; border: 0; color: var(--fg); font: 400 24px/1 "IBM Plex Mono", monospace; cursor: pointer; padding: 0 4px; }
@@ -204,3 +204,11 @@ body.has-mini-player { padding-bottom: 110px; }
 .gallery-grid figure { margin: 0; }
 .gallery-grid img { cursor: zoom-in; border-radius: 4px; }
 .gallery-note { grid-column: 1 / -1; color: var(--muted); }
+
+/* card colours (the admin panel's card button) */
+.trix-content blockquote.card-red { background: rgba(129, 24, 26, 0.55); }
+.trix-content blockquote.card-orange { background: rgba(126, 42, 12, 0.55); }
+.trix-content blockquote.card-yellow { background: rgba(113, 84, 18, 0.55); }
+.trix-content blockquote.card-green { background: rgba(14, 84, 44, 0.55); }
+.trix-content blockquote.card-blue { background: rgba(28, 57, 142, 0.55); }
+.trix-content blockquote.card-purple { background: rgba(89, 22, 139, 0.55); }

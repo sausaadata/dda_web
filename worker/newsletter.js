@@ -94,7 +94,7 @@ async function postEmail(env, origin, path) {
     .replace(/\s(?:srcset|sizes|loading|decoding)="[^"]*"/g, "")
     .replace(/(href|src)="\/(?!\/)/g, `$1="${origin}/`)
     .replace(/<img\b/g, '<img style="max-width:100%;height:auto;border-radius:8px"')
-    .replace(/<blockquote\b[^>]*>/g, '<div style="background:#f2f2f2;border-radius:8px;padding:18px;margin:0 0 20px">').replace(/<\/blockquote>/g, "</div>")
+    .replace(/<blockquote\b([^>]*)>/g, (m, attrs) => { const c = (attrs.match(/card-(\w+)/) || [])[1]; return `<div style="background:${{ red: "#f7d4d4", orange: "#fbe0cc", yellow: "#f8efc2", green: "#d3efdc", blue: "#d6e1f8", purple: "#e6d7f2" }[c] || "#f2f2f2"};border-radius:8px;padding:18px;margin:0 0 20px">`; }).replace(/<\/blockquote>/g, "</div>")
     .replace(/<mark class="highlight-bg-(\w+)">/g, (m, c) => `<mark style="background:${{ red: "#f7c5c5", orange: "#fbd3b8", yellow: "#f8eaa8", green: "#bfe8cc", blue: "#c3d3f5", purple: "#dcc6ee" }[c] || "#eeeeee"};color:inherit">`)
     .replace(/<span class="text-color-(\w+)">/g, (m, c) => `<span style="color:${{ red: "#c01c28", orange: "#c64600", yellow: "#9c6e00", green: "#26a269", blue: "#1a5fb4", purple: "#813d9c" }[c] || "inherit"}">`)
     .replace(/<a\b(?![^>]*style=)/g, '<a style="color:#1a5fb4"');

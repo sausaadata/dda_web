@@ -90,7 +90,7 @@
         B("color", '<span style="color:#ffa348">A</span>', "Text colour"), B("bg", '<span style="background:#81181a;padding:0 4px">A</span>', "Text background colour"),
         '<span class="ve-sep"></span>',
         B("h1", "H1", "Big heading"), B("h2", "H2", "Heading"), B("h3", "H3", "Small heading"), B("p", "¶", "Normal text"),
-        B("card", "▭", "Card (grey box) on/off"), B("ul", "•", "Bullet list"), B("ol", "1.", "Numbered list"),
+        B("card", "▭", "Card (box) and its colour"), B("ul", "•", "Bullet list"), B("ol", "1.", "Numbered list"),
         '<span class="ve-sep"></span>',
         B("link", "🔗", "Link"), B("unlink", "<s>🔗</s>", "Remove link"), B("image", "🖼", "Picture"), B("gallery", "▦", "Gallery (several pictures)"),
         B("video", "▶", "Video or post (YouTube, Vimeo, PeerTube, Pixelfed, Mastodon)"), B("hr", "—", "Dividing line"),
@@ -247,18 +247,29 @@
       return list;
     },
 
-    toggleCard() {
+    // the card (grey box, "blockquote"): on, off, or in a colour
+    cardMenu(btn) {
       const sel = this.doc.getSelection();
-      const inCard = sel.rangeCount && sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentNode).closest("blockquote");
-      if (inCard) inCard.replaceWith(...inCard.childNodes);
-      else {
-        const blocks = this.selectedBlocks();
-        if (!blocks.length) return;
-        const card = this.doc.createElement("blockquote");
-        blocks[0].before(card);
-        card.append(...blocks);
-      }
-      this.changed();
+      const node = sel.rangeCount && sel.anchorNode ? (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentNode) : null;
+      const inCard = node && node.closest && node.closest("blockquote");
+      const blocks = inCard ? [] : this.selectedBlocks();
+      if (!inCard && !blocks.length) { alert("First click into the text that should be in a card."); return; }
+      const paint = (color) => {
+        let card = inCard;
+        if (!card) {
+          card = this.doc.createElement("blockquote");
+          blocks[0].before(card);
+          card.append(...blocks);
+        }
+        card.classList.remove(...COLORS.map((c) => "card-" + c));
+        if (color) card.classList.add("card-" + color);
+        if (!card.classList.length) card.removeAttribute("class");
+        this.changed();
+      };
+      const items = [{ label: "grey", swatch: "#2a2a2a", run: () => paint("") }]
+        .concat(COLORS.map((c) => ({ label: c, swatch: BG[c], run: () => paint(c) })));
+      if (inCard) items.push({ label: "No card", run: () => { inCard.replaceWith(...inCard.childNodes); this.changed(); } });
+      this.popup(btn, inCard ? "Card colour" : "Put in a card", items);
     },
 
     async pick(multiple) {
@@ -351,7 +362,7 @@
       const simple = { bold: "bold", italic: "italic", underline: "underline", strike: "strikeThrough", ul: "insertUnorderedList", ol: "insertOrderedList", unlink: "unlink", clear: "removeFormat", undo: "undo", redo: "redo", hr: "insertHorizontalRule" };
       if (simple[a]) { cmd(doc, simple[a]); if (a === "clear") cmd(doc, "foreColor", markColor("text", 0)); this.changed(); return; }
       if (["h1", "h2", "h3", "p"].includes(a)) { cmd(doc, "formatBlock", `<${a}>`); this.changed(); return; }
-      if (a === "card") return this.toggleCard();
+      if (a === "card") return this.cardMenu(btn);
       if (a === "color" || a === "bg") {
         const kind = a === "color" ? "text" : "bg";
         const sel = doc.getSelection();

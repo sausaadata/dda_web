@@ -50,6 +50,7 @@ accent_brightening = 60
 
 > Downloads are free; the dda.lv Records page asks for an email first (it joins the mailing list).
 *.download_access: free
+*.extra_downloads: disabled
 *.download_formats:
 - flac
 - mp3
