@@ -50,6 +50,11 @@
     .docked_player .timeline:hover > div, .docked_player .timeline.focus:not(.focus_from_click) > div { height: 12px !important; bottom: 5px !important; }
     /* download page: only the download links */
     .download_hints { display: none !important; }
+    /* player: "Artist — Track" on one line */
+    .docked_player .title_wrapper { flex-direction: row !important; align-items: baseline; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .docked_player .title_wrapper .artists, .docked_player .title_wrapper .dda_artist { order: -1; color: #fff !important; font-size: inherit !important; white-space: nowrap; }
+    .docked_player .title_wrapper .artists::after, .docked_player .title_wrapper .dda_artist::after { content: "\\00a0—\\00a0"; }
+    .docked_player .title_wrapper .artists a { color: #fff !important; text-decoration: none !important; pointer-events: none !important; }
     /* track names are plain text, not links (the play buttons play them) */
     main .track a.title, main .docked_player a.title, .docked_player .track_info a { pointer-events: none !important; cursor: default !important; color: #fff !important; text-decoration: none !important; }
     /* "Listen next": three small covers in a row */
@@ -148,6 +153,18 @@
         e.preventDefault(); e.stopPropagation();
         askEmail(a.href);
       }, true);
+      // the player shows "Artist — Track" (Faircamp names the artist only on compilations)
+      const albumArtist = doc.querySelector(".page_split .release_artists, .abstract .release_artists")?.textContent.trim();
+      const tw = doc.querySelector(".docked_player .title_wrapper");
+      if (tw) {
+        const addArtist = () => {
+          if (!tw.firstChild || tw.querySelector(".artists, .dda_artist") || !albumArtist) return;
+          const s = doc.createElement("span"); s.className = "dda_artist"; s.textContent = albumArtist;
+          tw.prepend(s);
+        };
+        new MutationObserver(addArtist).observe(tw, { childList: true });
+        addArtist();
+      }
       // "Copy link" copies this site's address of the album (/records/<album>/)
       doc.querySelectorAll("[data-copy][data-content]").forEach((b) => {
         const m = b.dataset.content.match(/^https:\/\/records\.dda\.lv\/(.*?)(?:index\.html)?$/);
