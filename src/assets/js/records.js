@@ -140,6 +140,11 @@
         e.preventDefault(); e.stopPropagation();
         askEmail(a.href);
       }, true);
+      // "Copy link" copies this site's address of the album (/records/<album>/)
+      doc.querySelectorAll("[data-copy][data-content]").forEach((b) => {
+        const m = b.dataset.content.match(/^https:\/\/records\.dda\.lv\/(.*?)(?:index\.html)?$/);
+        if (m) b.dataset.content = location.origin + "/records/" + m[1];
+      });
       // links in album texts open outside the frame
       doc.querySelectorAll('a[href^="http"]').forEach((a) => { if (!a.href.startsWith(location.origin)) { a.target = "_blank"; a.rel = "noopener"; } });
       new ResizeObserver(fit).observe(doc.body);

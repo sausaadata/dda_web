@@ -44,8 +44,8 @@ async function albumPage(request, env, url, path) {
   const title = meta("og:title") || slug;
   const alt = meta("og:image:alt"); // "Cover of <title> by <artist>"
   const artist = (alt.match(/ by (.+)$/) || [])[1] || "";
-  const name = artist ? `${title} — ${artist}` : title;
-  const desc = `Listen to ${name} and download it in FLAC and MP3 for free. Dirty Deal Audio records.`;
+  const name = artist ? `${artist} — ${title}` : title;
+  const desc = "by Dirty Deal Audio";
   const image = toHere(meta("og:image"));
   const set = (value) => ({ element(el) { el.setAttribute("content", value); } });
   return new HTMLRewriter()
