@@ -70,7 +70,7 @@ function postList(list, byYear) {
 function excerptOf(p) {
   if (p.data.excerpt) return p.data.excerpt;
   const src = source(p).split(/\{\{\s*(?:more|excerpt)\s*\}\}/)[0];
-  if (/\.md$/.test(p.inputPath)) {
+  if (/\.md$/.test(p.inputPath) && !/^\s*</.test(src)) {
     const para = src.trim().split(/\n\s*\n/)[0] || "";
     return `<p>${esc(para.replace(/[*_`#>]/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1"))}</p>`;
   }

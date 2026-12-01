@@ -7,6 +7,6 @@ topics:
 excerpt: WE WILL HAVE BEST EVET EVER
 ---
 
-Monitoring and keeping an ear out for the Latvian grassroots music scene, exploring spatial sound, running an Ambisonics studio at Laidi Palace Residency and a touring Ambisonics dome.
+<p>Monitoring and keeping an ear out for the Latvian grassroots music scene, exploring spatial sound, running an Ambisonics studio at Laidi Palace Residency and a touring Ambisonics dome.</p>
 
 <figure><a href="https://dda.lv"><img src="/assets/media/uploads/speaker_layout.webp" alt="dome speaker layout" title="layout"></a><figcaption>uzimets kuopls un paraditi skalr noveot</figcaption></figure>

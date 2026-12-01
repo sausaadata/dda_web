@@ -39,6 +39,23 @@ slug:
   clean_accents: true
 
 collections:
+  - name: home
+    label: Home page
+    description: The first page of the site. Keep the most important and newest news here.
+    files:
+      - name: home
+        label: Home page (hot news)
+        file: src/content/pages/_home.html
+        format: frontmatter
+        fields:
+          - { name: title, label: Title (usually empty), widget: string, required: false }
+          - { name: slug, label: Slug, widget: hidden }
+          - { name: permalink, label: Address, widget: hidden }
+          - { name: layout, label: Layout, widget: hidden }
+          - { name: date, label: Date, widget: hidden }
+          - { name: updated, label: Updated, widget: hidden }
+          - { name: body, label: Text, widget: visual, hint: "Select text, then use the buttons above it. Tap a picture or video to change, move or remove it." }
+
   - name: posts
     label: Posts
     label_singular: Post
@@ -81,12 +98,12 @@ collections:
         hint: Posts with a tag also show on that tag's page and in the lists on Residency, Touring dome and other pages.
         options: [residents, residents2025, residents2026, opencall, touring_dome, guests, guests2025, guests2026, tutorials, aw2026, ambisonicsweekend]
       - { name: excerpt, label: Short summary (optional), widget: text, required: false }
-      - { name: body, label: Text, widget: richtext }
+      - { name: body, label: Text, widget: visual, hint: "Select text, then use the buttons above it. Tap a picture or video to change, move or remove it." }
 
   - name: pika_posts
     label: Posts from Pika (archive)
     label_singular: Archived post
-    description: The 40 posts moved from the Pika site. Their text is HTML; edit it carefully.
+    description: The 40 posts moved from the Pika site.
     folder: src/content/posts
     extension: html
     format: frontmatter
@@ -107,19 +124,21 @@ collections:
         required: false
         options: [residents, residents2025, residents2026, opencall, touring_dome, guests, guests2025, guests2026, tutorials, aw2026, ambisonicsweekend]
       - { name: excerpt, label: Short summary, widget: hidden }
-      - { name: body, label: Text (HTML), widget: code, default_language: html, output_code_only: true, allow_language_selection: false }
+      - { name: body, label: Text, widget: visual, hint: "Select text, then use the buttons above it. Tap a picture or video to change, move or remove it." }
 
   - name: pages
     label: Pages
     label_singular: Page
-    description: About, Residency, Touring dome, Tutorials and the other pages. Their text is HTML.
+    description: About, Residency, Touring dome, Tutorials and the other pages. (The home page has its own place in the menu.)
     folder: src/content/pages
     extension: html
     format: frontmatter
     create: false
     delete: false
     identifier_field: title
+    filter: { field: layout, value: page.njk }
     summary: "{{title}} ({{permalink}})"
+    sortable_fields: [permalink, title]
     fields:
       - { name: title, label: Title, widget: string, required: false }
       - { name: slug, label: Slug, widget: hidden }
@@ -127,7 +146,7 @@ collections:
       - { name: layout, label: Layout, widget: hidden }
       - { name: date, label: Date, widget: hidden }
       - { name: updated, label: Updated, widget: hidden }
-      - { name: body, label: Text (HTML), widget: code, default_language: html, output_code_only: true, allow_language_selection: false }
+      - { name: body, label: Text, widget: visual, hint: "Select text, then use the buttons above it. Tap a picture or video to change, move or remove it." }
 
   - name: settings
     label: Site settings

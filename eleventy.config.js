@@ -16,6 +16,7 @@ export default function (eleventyConfig) {
   eleventyConfig.ignores.add("src/admin/**");
   eleventyConfig.addPassthroughCopy({ "node_modules/@sveltia/cms/dist/sveltia-cms.js": "admin/sveltia-cms.js" });
   eleventyConfig.addPassthroughCopy({ "node_modules/@sveltia/cms/dist/chunks/*.js": "admin/chunks" });
+  eleventyConfig.addPassthroughCopy({ "node_modules/@sveltia/cms/dist/chunks/assets/*.js": "admin/chunks/assets" });
   eleventyConfig.ignores.add("src/apps/**");
   const fontDir = "node_modules/@fontsource/ibm-plex-mono/files/";
   for (const sub of ["latin", "latin-ext"])

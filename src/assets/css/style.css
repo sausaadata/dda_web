@@ -67,6 +67,13 @@ mark[class^="highlight-bg-"] { color: var(--fg); }
 .highlight-bg-green { background: rgb(14, 84, 44); }
 .highlight-bg-blue { background: rgb(28, 57, 142); }
 .highlight-bg-purple { background: rgb(89, 22, 139); }
+/* text colours (the admin panel's "Text colour" button) */
+.text-color-red { color: #f66151; }
+.text-color-orange { color: #ffa348; }
+.text-color-yellow { color: #f8e45c; }
+.text-color-green { color: #8ff0a4; }
+.text-color-blue { color: #99c1f1; }
+.text-color-purple { color: #dc8add; }
 .trix-content iframe { max-width: 100%; border: 0; }
 /* video, sound and calendar embeds fill the column; other embeds (the Letterbird contact form) size themselves */
 .trix-content iframe[src*="youtube"], .trix-content iframe[src*="vimeo"], .trix-content iframe[src*="openstreetmap"] { width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0 0 var(--gap); }
