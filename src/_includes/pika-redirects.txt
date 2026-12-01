@@ -43,3 +43,5 @@
 /rss.xml /posts_feed 301
 /blog/feed /posts_feed 301
 /blog/feed.xml /posts_feed 301
+/tag/events /events/ 301
+/tag/events/ /events/ 301

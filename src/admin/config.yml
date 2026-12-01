@@ -60,7 +60,6 @@ collections:
       - name: date
         label: Publish date
         widget: datetime
-        time_format: "HH:mm"
         hint: Set a date in the future to schedule the post; it appears on the site when that time comes (checked every 15 minutes).
       - { name: draft, label: Draft (not on the site yet), widget: boolean, default: false, required: false }
       - name: preview_key
@@ -80,7 +79,7 @@ collections:
         multiple: true
         required: false
         hint: Posts with a tag also show on that tag's page and in the lists on Residency, Touring dome and other pages.
-        options: [events, residents, residents2025, residents2026, opencall, touring_dome, guests, guests2025, guests2026, tutorials, aw2026, ambisonicsweekend]
+        options: [residents, residents2025, residents2026, opencall, touring_dome, guests, guests2025, guests2026, tutorials, aw2026, ambisonicsweekend]
       - { name: excerpt, label: Short summary (optional), widget: text, required: false }
       - { name: body, label: Text, widget: richtext }
 
@@ -106,7 +105,7 @@ collections:
         widget: select
         multiple: true
         required: false
-        options: [events, residents, residents2025, residents2026, opencall, touring_dome, guests, guests2025, guests2026, tutorials, aw2026, ambisonicsweekend]
+        options: [residents, residents2025, residents2026, opencall, touring_dome, guests, guests2025, guests2026, tutorials, aw2026, ambisonicsweekend]
       - { name: excerpt, label: Short summary, widget: hidden }
       - { name: body, label: Text (HTML), widget: code, default_language: html, output_code_only: true, allow_language_selection: false }
 
