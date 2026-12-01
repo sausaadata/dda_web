@@ -16,8 +16,23 @@ def linkify(text):
     text = re.sub(r'(?<![<(\[/\w])(https?://' + end + ')', r'<\1>', text or "")
     return re.sub(r'(?<![<(\[/\w.])(www\.' + end + ')', r'<https://\1>', text)
 
+# Links to stores and streaming services are left out: the music is here, on DDA's own site.
+STORE = re.compile(r'bandcamp\.com|spotify|deezer|itunes|itun\.es|music\.apple|apple\.co|amazon\.|tidal\.com|play\.google|napster|beatport', re.I)
+
+def without_stores(text):
+    text = re.sub(r'Available on Bandcamp and at largest online retailers and streaming services\.\s*', '', text or "")
+    text = re.sub(r'\s*If you missed the one we released in \d{4} - \S*bandcamp\.com\S*', '', text)
+    paras = []
+    for para in re.split(r'\n\s*\n', text):
+        lines = [l for l in para.split("\n") if not STORE.search(l)]
+        # a heading such as "More about the musicians:" with nothing left under it goes too
+        if not lines or (len(lines) == 1 and lines[0].strip().endswith(":") and len(para.split("\n")) > 1):
+            continue
+        paras.append("\n".join(lines))
+    return "\n\n".join(paras)
+
 def eno_block(key, text):
-    text = linkify(text).strip()
+    text = linkify(without_stores(text)).strip()
     return f"-- {key}\n{text}\n-- {key}\n" if text else ""
 
 open(os.path.join(site, "site.eno"), "w").write("""title: Dirty Deal Audio Records
@@ -73,9 +88,15 @@ for a in albums:
     z = os.path.join(bc, "flac", a["slug"] + ".zip")
     with zipfile.ZipFile(z) as zf:
         for n in zf.namelist():
-            if n.lower().endswith(".flac") and not os.path.exists(os.path.join(d, os.path.basename(n))):
-                with zf.open(n) as src, open(os.path.join(d, os.path.basename(n)), "wb") as dst:
+            name = re.sub(r"\s*\(Bandcamp Exclusive\)", "", os.path.basename(n), flags=re.I)  # no store names in titles
+            if n.lower().endswith(".flac") and not os.path.exists(os.path.join(d, name)):
+                with zf.open(n) as src, open(os.path.join(d, name), "wb") as dst:
                     shutil.copyfileobj(src, dst)
+                if name != os.path.basename(n):
+                    from mutagen.flac import FLAC  # pip install mutagen
+                    f = FLAC(os.path.join(d, name))
+                    f["title"] = [re.sub(r"\s*\(Bandcamp Exclusive\)", "", x, flags=re.I) for x in f.get("title", [])]
+                    f.save()
     cover_src = os.path.join(bc, "covers", a["slug"] + ".jpg")
     shutil.copy(cover_src, os.path.join(d, "cover.jpg"))
     released = ""

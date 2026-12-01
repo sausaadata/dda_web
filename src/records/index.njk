@@ -57,13 +57,29 @@ description: "Dirty Deal Audio records: listen and download in FLAC and MP3, nam
       main .listen_next a { text-decoration: none !important; }
       main .listen_next .ln_back { margin: 27px 0 0 !important; }
       main .listen_next .ln_back a { text-decoration: underline !important; text-underline-offset: 2px; font-size: 17px; }
+      /* phones: nothing may be wider than the column; long web addresses wrap */
+      html, body, .layout, main, main > .page, .page_split, .page_split > *, .page_more, .page_more > *, .tracks, .track { max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; }
+      .text a, .page_more a { overflow-wrap: anywhere !important; }
+      .text, h1, .release_artists, .release a { overflow-wrap: break-word !important; word-break: normal !important; }
+      .page_split > .abstract { margin: 0 !important; }
+      .track { overflow: hidden !important; }
+      @media (max-width: 520px) {
+        h1 { font-size: 28px !important; }
+        .page_more { padding: 18px !important; }
+        .listen_next h2 { font-size: 21px !important; }
+        .listen_next > div { gap: 12px !important; }
+        .listen_next a { font-size: 13px !important; }
+        main .listen_next .ln_back a { font-size: 15px !important; }
+      }
       /* the player bar: placed by this page at the bottom of the visible screen */
       .docked_player { position: absolute !important; bottom: auto !important; top: var(--dock-top, 0px) !important; }`;
 
     let doc = null;
     const fit = () => {
       if (!doc) return;
-      f.style.height = doc.documentElement.scrollHeight + "px";
+      // the height of the content itself (scrollHeight would never shrink below the frame's current height)
+      const content = doc.querySelector(".layout") || doc.body;
+      f.style.height = Math.ceil(content.getBoundingClientRect().bottom + doc.documentElement.scrollTop) + "px";
       placePlayer();
     };
     const placePlayer = () => {
@@ -121,6 +137,11 @@ description: "Dirty Deal Audio records: listen and download in FLAC and MP3, nam
     window.addEventListener("resize", () => { fit(); placePlayer(); });
     // /records/#soft-silk/ opens that album
     if (location.hash.length > 1) f.src = "/records/app/" + location.hash.slice(1);
+    // a changed address (#another-album/) opens that album
+    window.addEventListener("hashchange", () => {
+      const want = "/records/app/" + location.hash.slice(1);
+      try { if (f.contentWindow.location.pathname.replace(/index\.html$/, "") !== want) f.src = want; } catch (_) { f.src = want; }
+    });
   })();
 </script>
 <noscript><p><a href="/records/app/">Open the records</a></p></noscript>
