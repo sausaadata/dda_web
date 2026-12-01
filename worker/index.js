@@ -63,11 +63,24 @@ async function albumPage(request, env, url, path) {
     .transform(page);
 }
 
+// /records/ — the list; its link preview shows the newest album's cover.
+async function recordsPage(request, env, url) {
+  const page = await env.ASSETS.fetch(request);
+  const obj = await env.RECORDS.get("site/index.html");
+  if (!obj || !page.ok) return page;
+  const src = ((await obj.text()).match(/class="release">[\s\S]*?src="([^"]+)"/) || [])[1];
+  if (!src) return page;
+  const image = url.origin + APP + src.replace(/_\d+\.jpg$/, "_800.jpg");
+  const set = { element(el) { el.setAttribute("content", image); } };
+  return new HTMLRewriter().on('meta[property="og:image"]', set).on('meta[name="twitter:image"]', set).transform(page);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith(APP)) return fromR2(request, env, url);
     if (url.pathname.startsWith("/newsletter/")) return newsletter(request, env, url);
+    if (url.pathname === "/records/") return recordsPage(request, env, url);
     const album = url.pathname.match(/^\/records\/(?!app\/)([\w-]+(?:\/[\w-]+)*)\/?$/);
     if (album) {
       if (!url.pathname.endsWith("/")) return Response.redirect(url.origin + url.pathname + "/" + url.search, 301);

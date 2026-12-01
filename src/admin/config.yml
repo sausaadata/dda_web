@@ -158,7 +158,7 @@ collections:
         fields:
           - { name: title, label: Site name, widget: string }
           - { name: appName, label: App name (when installed), widget: string }
-          - { name: url, label: Site address, widget: string }
+          - { name: url, label: Site address, widget: string, hint: "Used for link previews and feeds. Change to https://www.dda.lv when the domain points to this site." }
           - { name: description, label: Site description (for search engines), widget: text }
           - { name: logo, label: Logo, widget: image }
           - { name: replyByEmail, label: “Reply by email” link, widget: string }
