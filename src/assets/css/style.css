@@ -4,11 +4,11 @@
 
 :root {
   --bg: #000;
-  --fg: #e0e0e0;
-  --muted: rgba(224, 224, 224, 0.65);
+  --fg: #fff;
+  --muted: rgba(255, 255, 255, 0.65);
   --link: #62a0ea;
-  --card: rgba(224, 224, 224, 0.1);
-  --line: rgba(224, 224, 224, 0.2);
+  --card: rgba(255, 255, 255, 0.05);
+  --line: rgba(255, 255, 255, 0.2);
   --col: 680px;
   --gap: 27.2px;
   --radius: 8px;
@@ -42,7 +42,7 @@ img { max-width: 100%; height: auto; }
 .site-title a { color: var(--fg); text-decoration: none; }
 .site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 14px; }
 
-hr, .site-hr { border: 0; height: 1px; background: rgba(224, 224, 224, 0.2); margin: 27px auto 36px; }
+hr, .site-hr { border: 0; height: 1px; background: var(--line); margin: 27px auto 36px; }
 
 /* text */
 .page-title, .trix-content h1 { font-size: 34px; line-height: 1.36; font-weight: 700; margin: 0 0 var(--gap); overflow-wrap: anywhere; }
@@ -115,8 +115,9 @@ figcaption { font-size: 14.875px; color: var(--muted); text-align: center; margi
 
 /* newsletter */
 .site-email-subscribe { background: var(--card); border-radius: var(--radius); padding: 27px; text-align: center; }
-.site-email-subscribe p { text-align: justify; margin: 0 0 9px; }
-.newsletter-form { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; margin: 9px 0 0; }
+.site-email-subscribe small { font-size: 14.875px; line-height: 23.8px; display: block; }
+.site-email-subscribe p { text-align: justify; margin: 0; }
+.newsletter-form { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; margin: 12px 0 0; }
 .newsletter-form input {
   flex: 0 1 280px; min-width: 0; height: 36px; padding: 0 9px;
   background: var(--bg); color: var(--fg);
@@ -131,9 +132,10 @@ figcaption { font-size: 14.875px; color: var(--muted); text-align: center; margi
 
 /* footer */
 .user-site-footer { padding-bottom: 45px; }
-.footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px 36px; }
-.footer-links figure { margin: 0; text-align: center; }
-.footer-links img { width: 48px; height: 48px; }
+.footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px 18px; }
+.trix-content .footer-links figure { margin: 0; text-align: center; }
+.trix-content .footer-links img { width: 48px; height: 48px; margin: 0 auto; display: block; }
+.trix-content .footer-links figcaption { padding-top: 9px; margin: 0; font-size: 14.875px; line-height: 22.61px; }
 
 /* photo viewer (carousel) */
 .viewer { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.97); display: flex; align-items: center; justify-content: center; max-width: none; margin: 0; }

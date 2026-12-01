@@ -156,7 +156,7 @@ export function renderPikaVariables(html, posts, site) {
     .replace(V("tag_list"), () => `<ul>${allTags(posts).map((t) => `<li><a href="/tag/${t}/">${esc(t)}</a></li>`).join("")}</ul>`)
     .replace(/\{\{\s*tags\b([^}]*)\}\}/g, (m, s) => { const a = parseArgs(s); return allTags(posts).map((t) => `<a href="/tag/${t}/">${esc(t)}</a>`).join(a.separator ?? ", "); })
     .replace(V("photos"), (m, s) => photos(posts, parseArgs(s)))
-    .replace(V("newsletter_subscription_form"), () => `<hr><aside class="site-email-subscribe"><small><p>${site.newsletterText}</p></small>
+    .replace(V("newsletter_subscription_form"), () => `<aside class="site-email-subscribe"><small><p>${site.newsletterText}</p></small>
 <form class="newsletter-form" data-newsletter><label class="visually-hidden" for="newsletter-email">Email address</label>
 <input id="newsletter-email" type="email" name="email" placeholder="name@website.com" required><button class="button" type="submit">Subscribe</button></form></aside>`)
     .replace(/\{\{\s*letterbird_form\b([^}]*)\}\}/g, (m, s) => {
