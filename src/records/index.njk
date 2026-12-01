@@ -55,6 +55,8 @@ description: "Dirty Deal Audio records: listen and download in FLAC and MP3, nam
       .listen_next .ln_title { display: block; text-decoration: underline; text-underline-offset: 2px; }
       .listen_next .ln_artists { display: block; color: rgba(224, 224, 224, 0.65); text-decoration: none !important; }
       main .listen_next a { text-decoration: none !important; }
+      main .listen_next .ln_back { margin: 27px 0 0 !important; }
+      main .listen_next .ln_back a { text-decoration: underline !important; text-underline-offset: 2px; font-size: 17px; }
       /* the player bar: placed by this page at the bottom of the visible screen */
       .docked_player { position: absolute !important; bottom: auto !important; top: var(--dock-top, 0px) !important; }`;
 
@@ -99,7 +101,7 @@ description: "Dirty Deal Audio records: listen and download in FLAC and MP3, nam
             const box = doc.createElement("section");
             box.className = "listen_next";
             box.innerHTML = "<h2>Listen next</h2><div>" + next.map((r) =>
-              `<a href="/records/app/${r.slug}index.html"><img src="${r.src}" srcset="${r.srcset}" sizes="220px" alt="" loading="lazy"><span class="ln_title">${r.title}</span><span class="ln_artists">${r.artists}</span></a>`).join("") + "</div>";
+              `<a href="/records/app/${r.slug}index.html"><img src="${r.src}" srcset="${r.srcset}" sizes="220px" alt="" loading="lazy"><span class="ln_title">${r.title}</span><span class="ln_artists">${r.artists}</span></a>`).join("") + '</div><p class="ln_back"><a href="/records/app/index.html">← Back to all albums</a></p>';
             more.after(box);
             fit();
           }).catch(() => {});
