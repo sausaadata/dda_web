@@ -8,4 +8,6 @@ description: "Dirty Deal Audio records: listen and download in FLAC and MP3 for 
 {#- The music site (Faircamp, /records/app/) is shown below this by assets/js/records.js, in a frame
     that stays when visitors go on to other pages, so the music keeps playing. -#}
 <div data-records-page></div>
+{#- release dates, shown next to the artist (Faircamp does not show them); from records/scripts/make_site.py -#}
+<script type="application/json" id="records-dates">{{ records_dates | dump | safe }}</script>
 <noscript><p><a href="/records/app/">Open the records</a></p></noscript>

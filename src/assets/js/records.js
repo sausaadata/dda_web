@@ -50,6 +50,9 @@
     .docked_player .timeline:hover > div, .docked_player .timeline.focus:not(.focus_from_click) > div { height: 12px !important; bottom: 5px !important; }
     /* download page: only the download links */
     .download_hints { display: none !important; }
+    /* release dates */
+    .dda_date { color: rgba(255, 255, 255, 0.65) !important; font-size: 0.9em; }
+    .page_grid .dda_date { font-size: 14px; }
     /* player: "Artist — Track" on one line */
     .docked_player .title_wrapper { flex-direction: row !important; align-items: baseline; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .docked_player .title_wrapper .artists, .docked_player .title_wrapper .dda_artist { order: -1; color: #fff !important; font-size: inherit !important; white-space: nowrap; }
@@ -153,6 +156,23 @@
         e.preventDefault(); e.stopPropagation();
         askEmail(a.href);
       }, true);
+      // release dates next to the artist, in the list and on the album page
+      let dates = {};
+      try { dates = JSON.parse(document.getElementById("records-dates")?.textContent || "{}"); } catch (_) {}
+      const nice = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      doc.querySelectorAll(".page_grid .release").forEach((r) => {
+        const slug = (r.querySelector("a")?.getAttribute("href") || "").replace(/\/?index\.html$/, "").replace(/\/$/, "");
+        if (dates[slug] && !r.querySelector(".dda_date")) {
+          const d = doc.createElement("div"); d.className = "dda_date"; d.textContent = nice(dates[slug]);
+          (r.querySelector(".release_artists") || r).after(d);
+        }
+      });
+      const hereSlug = f.contentWindow.location.pathname.replace(/^\/records\/app\//, "").split("/")[0];
+      const artistLine = doc.querySelector(".page_split .abstract .release_artists");
+      if (artistLine && dates[hereSlug] && !doc.querySelector(".abstract .dda_date")) {
+        const d = doc.createElement("div"); d.className = "dda_date"; d.textContent = "Released " + nice(dates[hereSlug]);
+        artistLine.after(d);
+      }
       // the player shows "Artist — Track" (Faircamp names the artist only on compilations)
       const albumArtist = doc.querySelector(".page_split .release_artists, .abstract .release_artists")?.textContent.trim();
       const tw = doc.querySelector(".docked_player .title_wrapper");

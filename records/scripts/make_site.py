@@ -104,3 +104,13 @@ for a in albums:
     if more: eno.append(eno_block("more", more))
     open(os.path.join(d, "multitrack.eno"), "w").write("\n".join(eno) + "\n")
     print("release", a["slug"], len([f for f in os.listdir(d) if f.endswith('.flac')]), "tracks")
+
+# Release dates for the dda.lv Records page (Faircamp sorts by them but does not show them).
+dates = {}
+for a in albums:
+    try: dates[a["slug"]] = datetime.strptime(a["release_date"], "%d %b %Y %H:%M:%S %Z").strftime("%Y-%m-%d")
+    except (KeyError, TypeError, ValueError): pass
+web = os.environ.get("DDA_WEB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+if os.path.isdir(os.path.join(web, "src", "_data")):
+    json.dump(dates, open(os.path.join(web, "src", "_data", "records_dates.json"), "w"), indent=1, sort_keys=True)
+    print("wrote", len(dates), "release dates to src/_data/records_dates.json")

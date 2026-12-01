@@ -12,6 +12,12 @@
   <script src="/admin/sveltia-cms.js"></script>
   <!-- the visual text editor used for posts and pages (colours, pictures, galleries, videos) -->
   <script src="/admin/visual-editor.js"></script>
+  <!-- a button to the newsletter page (subscribers, CSV upload, sending) -->
+  <a href="/admin/newsletter.html" class="dda-nl-link" title="Newsletter: subscribers, CSV upload, sending">✉ Newsletter</a>
+  <style>
+    .dda-nl-link { position: fixed; right: 16px; bottom: 16px; z-index: 9999; background: #62a0ea; color: #000; font: 600 14px/1 system-ui, sans-serif;
+      padding: 10px 14px; border-radius: 999px; text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+  </style>
   <script>
     // Show posts and pages in the editor's preview with the site's own look.
     if (window.CMS) {

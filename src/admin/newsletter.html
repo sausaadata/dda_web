@@ -21,7 +21,9 @@
     .warn { background: rgb(113, 84, 18); padding: 12px 16px; border-radius: 8px; margin: 0 0 22px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     td { padding: 4px 6px 4px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-    td button { background: none; border: 0; color: var(--link); cursor: pointer; font: inherit; text-decoration: underline; }
+    td button { background: none; border: 0; color: var(--link); cursor: pointer; font: inherit; text-decoration: underline; padding: 0 4px; }
+    td select { background: #000; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 13px; padding: 2px; }
+    #addone { background: #000; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; font-size: 15px; }
   </style>
 </head>
 <body>
@@ -53,12 +55,19 @@
         <button class="button secondary" id="export" type="button">Download list (CSV)</button>
         <button class="button secondary" id="resend" type="button">Send waiting confirmations</button>
       </div>
+      <div class="row" style="margin:0 0 12px">
+        <input id="filter" type="search" placeholder="Search addresses" style="flex:1;min-width:180px;background:#000;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:15px">
+      </div>
+      <div class="row" style="margin:0 0 12px">
+        <input id="addone" type="email" placeholder="Add one address: name@example.com" style="flex:1;min-width:180px">
+        <button class="button" id="addbtn" type="button">Add</button>
+      </div>
       <table><tbody id="subs"></tbody></table>
     </section>
 
     <section>
-      <h2>Add subscribers</h2>
-      <p>For example the Pika mailing list: open the CSV file Pika gave you, or paste addresses (one per line, or anything with email addresses in it). They are added as confirmed subscribers.</p>
+      <h2>Upload a list (CSV)</h2>
+      <p>For example the Pika mailing list: choose the CSV file, or paste addresses (one per line, or any text with email addresses in it). They are added as confirmed subscribers; addresses already on the list are left as they are.</p>
       <input id="csv" type="file" accept=".csv,.txt,text/csv,text/plain">
       <label for="paste">or paste here</label>
       <textarea id="paste"></textarea>
@@ -94,7 +103,16 @@
     subs = data.subscribers;
     const active = subs.filter((s) => s.status === "active").length, pending = subs.filter((s) => s.status === "pending").length;
     $("count").textContent = `(${active} subscribed${pending ? ", " + pending + " waiting for confirmation" : ""})`;
-    $("subs").innerHTML = subs.map((s) => `<tr><td>${s.email.replace(/</g, "&lt;")}</td><td>${s.status === "active" ? "subscribed" : s.status === "pending" ? "waiting" : "unsubscribed"}</td><td>${s.source || ""}</td><td><button data-remove="${s.email.replace(/"/g, "&quot;")}">remove</button></td></tr>`).join("") || "<tr><td>No subscribers yet.</td></tr>";
+    draw();
+  }
+  function draw() {
+    const q = ($("filter").value || "").trim().toLowerCase();
+    const opt = (s, v, label) => `<option value="${v}"${s.status === v ? " selected" : ""}>${label}</option>`;
+    const shown = subs.filter((s) => !q || s.email.toLowerCase().includes(q));
+    $("subs").innerHTML = shown.map((s) => { const e = s.email.replace(/"/g, "&quot;"); return `<tr><td>${s.email.replace(/</g, "&lt;")}</td>
+      <td><select data-status="${e}" aria-label="Status of ${e}">${opt(s, "active", "subscribed")}${opt(s, "pending", "waiting")}${opt(s, "unsubscribed", "unsubscribed")}</select></td>
+      <td>${s.source || ""}</td><td><button data-edit="${e}">edit</button><button data-remove="${e}">remove</button></td></tr>`; }).join("")
+      || `<tr><td>${subs.length ? "No address matches." : "No subscribers yet."}</td></tr>`;
   }
 
   fetch("/admin/posts.json", { cache: "no-store" }).then((r) => r.json()).then((posts) => {
@@ -134,10 +152,35 @@
     a.download = "dda-newsletter-subscribers.csv";
     a.click();
   };
+  $("filter").oninput = draw;
   $("subs").onclick = async (e) => {
-    const email = e.target.dataset.remove;
-    if (!email || !confirm(`Remove ${email} from the list?`)) return;
-    await api("remove", { email });
+    const { remove, edit } = e.target.dataset;
+    if (remove) {
+      if (!confirm(`Remove ${remove} from the list?`)) return;
+      await api("remove", { email: remove });
+      return load();
+    }
+    if (edit) {
+      const newEmail = prompt("Change the address:", edit);
+      if (!newEmail || newEmail.trim() === edit) return;
+      const d = await api("update", { email: edit, newEmail: newEmail.trim() });
+      if (!d.ok) alert(d.message || "Could not change it.");
+      return load();
+    }
+  };
+  $("subs").onchange = async (e) => {
+    const email = e.target.dataset.status;
+    if (!email) return;
+    const d = await api("update", { email, status: e.target.value });
+    if (!d.ok) alert(d.message || "Could not change it.");
+    load();
+  };
+  $("addbtn").onclick = async () => {
+    const email = $("addone").value.trim();
+    if (!email) return;
+    const d = await api("import", { emails: [email], source: "added" });
+    if (!d.ok || !d.added) alert(d.message || "Not added: the address is already on the list or not valid.");
+    $("addone").value = "";
     load();
   };
   $("import").onclick = async () => {

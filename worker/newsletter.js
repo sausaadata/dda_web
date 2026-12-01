@@ -201,6 +201,28 @@ export async function newsletter(request, env, url) {
       }
       return json({ ok: true, added, skipped });
     }
+    if (action === "update") {
+      // change an address and/or its status: subscribed (active), unsubscribed, waiting (pending)
+      const oldId = await idOf(String(data.email || ""));
+      const sub = await getSub(env, oldId);
+      if (!sub) return json({ ok: false, message: "That address is not on the list." }, 404);
+      const newEmail = String(data.newEmail || sub.email).trim();
+      if (!validEmail(newEmail)) return json({ ok: false, message: "Please check the new address." }, 400);
+      if (["active", "unsubscribed", "pending"].includes(data.status)) {
+        sub.status = data.status;
+        if (data.status === "active" && !sub.confirmed) sub.confirmed = new Date().toISOString();
+      }
+      const newId = await idOf(newEmail);
+      if (newId !== oldId) {
+        if (await getSub(env, newId)) return json({ ok: false, message: "The new address is already on the list." }, 409);
+        await env.RECORDS.delete(PREFIX + oldId + ".json");
+        sub.id = newId;
+        sub.token = randomToken();
+      }
+      sub.email = newEmail;
+      await putSub(env, sub);
+      return json({ ok: true });
+    }
     if (action === "remove") {
       const id = await idOf(String(data.email || ""));
       await env.RECORDS.delete(PREFIX + id + ".json");
