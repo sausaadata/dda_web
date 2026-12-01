@@ -122,6 +122,13 @@ description: "Dirty Deal Audio records: listen and download in FLAC and MP3, nam
             fit();
           }).catch(() => {});
         }
+        // free downloads: the first time, the visitor leaves an email address (it joins the mailing list)
+        doc.addEventListener("click", (e) => {
+          const a = e.target.closest('a[href*="downloads/"]');
+          if (!a || localStorage.getItem("dda-download-email")) return;
+          e.preventDefault(); e.stopPropagation();
+          askEmail(a.href);
+        }, true);
         // links in album texts open outside the frame
         doc.querySelectorAll('a[href^="http"]').forEach((a) => { if (!a.href.startsWith(location.origin)) { a.target = "_blank"; a.rel = "noopener"; } });
         new ResizeObserver(fit).observe(doc.body);
@@ -133,6 +140,40 @@ description: "Dirty Deal Audio records: listen and download in FLAC and MP3, nam
         if (sub) window.scrollTo({ top: 0 });
       } catch (_) {}
     });
+    // the email form shown before the first download
+    function askEmail(href) {
+      const box = document.createElement("div");
+      box.className = "download-gate";
+      box.innerHTML = `<form class="download-gate-card" novalidate>
+        <h2>Free download</h2>
+        <p>The music is free. Leave your email address and you will also get DDA news — not more than once a month. You can unsubscribe at any time.</p>
+        <label class="visually-hidden" for="gate-email">Email address</label>
+        <input id="gate-email" type="email" name="email" placeholder="name@website.com" required autocomplete="email">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+        <div class="download-gate-buttons"><button class="button" type="submit">Download</button><button class="button secondary" type="button" data-close>Cancel</button></div>
+        <p class="newsletter-note" aria-live="polite"></p>
+      </form>`;
+      const close = () => box.remove();
+      box.addEventListener("click", (e) => { if (e.target === box || e.target.closest("[data-close]")) close(); });
+      box.querySelector("form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = box.querySelector("#gate-email").value.trim(), note = box.querySelector(".newsletter-note");
+        if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { note.textContent = "Please check the email address."; return; }
+        note.textContent = "One moment…";
+        try {
+          const res = await fetch("/newsletter/subscribe", { method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ email, source: "download", website: box.querySelector("[name=website]").value }) });
+          const data = await res.json();
+          if (!data.ok) { note.textContent = data.message || "Please check the email address."; return; }
+        } catch (_) { /* no connection to the list: the download still goes ahead */ }
+        localStorage.setItem("dda-download-email", email);
+        close();
+        f.src = href; // the download page with the FLAC and MP3 files
+      });
+      document.body.append(box);
+      box.querySelector("#gate-email").focus();
+    }
+
     window.addEventListener("scroll", placePlayer, { passive: true });
     window.addEventListener("resize", () => { fit(); placePlayer(); });
     // /records/#soft-silk/ opens that album

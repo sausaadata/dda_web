@@ -146,7 +146,7 @@ export async function newsletter(request, env, url) {
     const now = new Date().toISOString();
     if (sub && sub.status === "pending" && sub.mailed && Date.now() - Date.parse(sub.asked || 0) < 10 * 60 * 1000)
       return json({ ok: true, message: "We just sent you an email — please click the link in it." });
-    sub = { ...(sub || {}), id, email, status: "pending", token: sub?.token || randomToken(), created: sub?.created || now, asked: now, source: sub?.source || "website" };
+    sub = { ...(sub || {}), id, email, status: "pending", token: sub?.token || randomToken(), created: sub?.created || now, asked: now, source: sub?.source || (data.source === "download" ? "download" : "website") };
     await putSub(env, sub);
     try {
       await sendConfirmation(env, origin, sub);

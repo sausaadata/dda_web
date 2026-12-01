@@ -48,19 +48,11 @@ accent_chroma = 60
 accent_hue = 255
 accent_brightening = 60
 
-*.download_access: paycurtain
-*.price: EUR 0+
+> Downloads are free; the dda.lv Records page asks for an email first (it joins the mailing list).
+*.download_access: free
 *.download_formats:
 - flac
 - mp3
-
--- *.payment_info
-All Dirty Deal Audio releases are **name your price**: download for free,
-or support the artists and DDA's work with an amount of your choice.
-
-To support us, write to [kristaps@dda.lv](mailto:kristaps@dda.lv) — we'll send
-you the details. Thank you!
--- *.payment_info
 
 links:
 - Dirty Deal Audio https://www.dda.lv/
