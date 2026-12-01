@@ -32,7 +32,7 @@
     body { color: #fff !important; }
     h1 { font-size: 34px !important; line-height: 1.36 !important; }
     .text, .synopsis { font-size: 17px !important; line-height: 1.6 !important; }
-    main a:not(.image):not(.release a):not(.listen_next a), .text a { color: #62a0ea !important; text-decoration: underline !important; text-underline-offset: 2px !important; }
+    main a:not(.image):not(.release a):not(.listen_next a):not(.track a.title):not(.docked_player a), .text a { color: #62a0ea !important; text-decoration: underline !important; text-underline-offset: 2px !important; }
     .page_more { background: rgba(255, 255, 255, 0.05) !important; border-radius: 8px !important; padding: 27px !important; margin: 0 0 27px !important; box-sizing: border-box !important; }
     .page_more > * { background: none !important; backdrop-filter: none !important; padding: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; }
     .page_more > * + * { margin-top: 1rem !important; }
@@ -42,6 +42,8 @@
     main input[type="text"], main input[type="number"] { background: #000 !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, 0.2) !important; border-radius: 8px !important; height: 36px !important; box-sizing: border-box !important; font: inherit !important; }
     main form button, main a.button { background: #62a0ea !important; color: #000 !important; border: 0 !important; border-radius: 999px !important; height: 36px !important; padding: 0 18px !important; font-weight: 600 !important; }
     .actions.primary .emphasized { background: #62a0ea !important; color: #000 !important; }
+    /* track names are plain text, not links (the play buttons play them) */
+    main .track a.title, main .docked_player a.title, .docked_player .track_info a { pointer-events: none !important; cursor: default !important; color: #fff !important; text-decoration: none !important; }
     /* "Listen next": three small covers in a row */
     .listen_next { margin: 0 0 27px !important; width: 100% !important; max-width: none !important; flex: 0 0 100% !important; box-sizing: border-box; }
     .listen_next h2 { font-size: 25.5px !important; font-weight: 700 !important; margin: 0 0 18px !important; }
