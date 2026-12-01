@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/style.css">
   <script src="/assets/js/app.js" defer></script>
+  <script src="/assets/js/records.js" defer></script>
 </head>
 <body class="{{ bodyClass or '' }}">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -59,6 +60,8 @@
   <main class="site-main" id="main">
     {{ content | safe }}
   </main>
+  {#- the Records music player: outside the page content, so music keeps playing on other pages -#}
+  <div id="records-dock" class="records-dock"></div>
   <hr class="site-hr">
   <footer class="user-site-footer">
     <div class="trix-content">

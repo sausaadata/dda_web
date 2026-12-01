@@ -76,8 +76,9 @@ updateOnline();
 
 // Newsletter: sign-ups go to DDA's own mailing list (the site's Worker, /newsletter/subscribe),
 // which sends a confirmation email.
-document.querySelectorAll("form[data-newsletter]").forEach((form) => {
-  form.addEventListener("submit", async (e) => {
+document.addEventListener("submit", async (e) => {
+    const form = e.target.closest("form[data-newsletter]");
+    if (!form) return;
     e.preventDefault();
     const btn = form.querySelector("button");
     let note = form.parentElement.querySelector(".newsletter-note");
@@ -97,5 +98,4 @@ document.querySelectorAll("form[data-newsletter]").forEach((form) => {
       note.textContent = "No connection — please try again later.";
     }
     btn.disabled = false;
-  });
 });
