@@ -3,6 +3,7 @@
 // the mailing list (worker/newsletter.js) answers at /newsletter/.
 import { newsletter } from "./newsletter.js";
 import { pixelfed } from "./pixelfed.js";
+import { api } from "./leads.js";
 
 const APP = "/records/app/";
 
@@ -82,6 +83,7 @@ export default {
     if (url.pathname.startsWith(APP)) return fromR2(request, env, url);
     if (url.pathname.startsWith("/newsletter/")) return newsletter(request, env, url);
     if (url.pathname === "/feeds/pixelfed.json") return pixelfed(request, ctx);
+    if (url.pathname.startsWith("/api/")) return api(request, env, url, ctx);
     if (url.pathname === "/records/") return recordsPage(request, env, url);
     const album = url.pathname.match(/^\/records\/(?!app\/)([\w-]+(?:\/[\w-]+)*)\/?$/);
     if (album) {

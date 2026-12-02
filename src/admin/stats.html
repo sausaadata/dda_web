@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Numbers and requests — DDA HQ admin</title>
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    main { max-width: 680px; margin: 0 auto; }
+    section { background: var(--card); border-radius: 8px; padding: 22px; margin: 0 0 22px; }
+    h2 { font-size: 21px; margin: 0 0 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 5px 6px 5px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+    td.n, th.n { text-align: right; }
+    .lead { border-top: 1px solid var(--line); padding: 12px 0; font-size: 14.875px; }
+    .lead p { margin: 4px 0; white-space: pre-line; }
+    .muted { color: var(--muted); }
+    .row { display: flex; gap: 9px; flex-wrap: wrap; margin: 0 0 12px; }
+    select { background: #000; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 6px; font: inherit; font-size: 14px; }
+  </style>
+</head>
+<body>
+<header class="site-header"><a class="site-header-avatar-link" href="/admin/"><img class="avatar" src="/assets/logo.png" alt=""></a>
+  <div><div class="site-title"><a href="/admin/">DDA HQ admin</a></div><nav class="site-nav"><ul><li><a href="/admin/">Posts and pages</a></li><li><a href="/admin/newsletter.html">Newsletter</a></li><li><a href="/">Site</a></li></ul></nav></div></header>
+<hr>
+<main>
+  <h1 class="page-title">Numbers and requests</h1>
+  <p id="signin" hidden>Sign in to the <a href="/admin/">admin panel</a> first (on this device), then come back to this page.</p>
+  <div id="app" hidden>
+    <section>
+      <h2>Speaker Kit and calculator</h2>
+      <div class="row"><select id="range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="3650">All time</option></select></div>
+      <table><thead><tr><th>What</th><th class="n">Count</th></tr></thead><tbody id="counts"></tbody></table>
+      <p class="muted" style="font-size:13px">Counted without cookies or personal data; search-engine robots are left out. A visitor who opens a page twice counts twice.</p>
+    </section>
+    <section>
+      <h2>Requests <span id="leadcount"></span></h2>
+      <div class="row"><button class="button secondary" id="csv" type="button">Download (CSV)</button></div>
+      <div id="leads"></div>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  let token = null;
+  try { token = JSON.parse(localStorage.getItem("sveltia-cms.user") || "null")?.token || null; } catch (_) {}
+  const $ = (id) => document.getElementById(id);
+  if (!token) { $("signin").hidden = false; return; }
+  $("app").hidden = false;
+  const LABELS = {
+    kit_view: "Speaker Kit page opened",
+    kit_quote_open: "“Request a quote” clicked",
+    kit_quote_sent: "Quote requests sent",
+    kit_reserve_open: "“Reserve a date” clicked",
+    kit_reserve_sent: "Date reservations sent",
+    calc_open: "Calculator page opened",
+    calc_use: "Calculator used (clicked or changed something)",
+    calc_download: "Speaker JSON downloaded",
+    calc_copy: "Table copied as CSV",
+  };
+  const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  let data = null;
+  function draw() {
+    const days = Number($("range").value), since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+    const sums = {};
+    for (const [day, counts] of Object.entries(data.stats)) if (day >= since) for (const [k, n] of Object.entries(counts)) sums[k] = (sums[k] || 0) + n;
+    $("counts").innerHTML = Object.keys(LABELS).map((k) => `<tr><td>${LABELS[k]}</td><td class="n">${sums[k] || 0}</td></tr>`).join("");
+  }
+  fetch("/api/admin/stats", { headers: { authorization: "token " + token } }).then((r) => {
+    if (r.status === 401) { $("app").hidden = true; $("signin").hidden = false; throw 0; }
+    return r.json();
+  }).then((d) => {
+    data = d;
+    draw();
+    $("leadcount").textContent = `(${d.leads.length})`;
+    $("leads").innerHTML = d.leads.map((l) => `<div class="lead"><strong>${l.type === "reserve" ? "Date reservation" : "Quote request"}</strong> · <span class="muted">${new Date(l.received).toLocaleString("en-GB")}</span>
+      <p>${esc(l.name)}${l.organisation ? " · " + esc(l.organisation) : ""}${l.country ? " · " + esc(l.country) : ""}</p>
+      <p><a href="mailto:${esc(l.email)}">${esc(l.email)}</a></p>
+      ${l.dates ? `<p>Dates and place: ${esc(l.dates)}</p>` : ""}${l.message ? `<p>${esc(l.message)}</p>` : ""}</div>`).join("") || '<p class="muted">No requests yet.</p>';
+  }).catch(() => {});
+  $("range").onchange = draw;
+  $("csv").onclick = () => {
+    const q = (s) => `"${String(s || "").replace(/"/g, '""')}"`;
+    const csv = "received,type,name,organisation,email,country,dates,message\n" + data.leads.map((l) => [l.received, l.type, l.name, l.organisation, l.email, l.country, l.dates, l.message].map(q).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "dda-speaker-kit-requests.csv";
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>

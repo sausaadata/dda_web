@@ -212,3 +212,11 @@ body.has-mini-player { padding-bottom: 110px; }
 .trix-content blockquote.card-green { background: rgba(14, 84, 44, 0.55); }
 .trix-content blockquote.card-blue { background: rgba(28, 57, 142, 0.55); }
 .trix-content blockquote.card-purple { background: rgba(89, 22, 139, 0.55); }
+
+/* Speaker Kit page: buttons and request form */
+.kit-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 var(--gap); }
+.kit-actions .button { display: inline-flex; align-items: center; text-decoration: none; }
+.kit-form label { display: block; font-size: 14.875px; margin: 0 0 10px; }
+.kit-form input:not(.hp), .kit-form textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 9px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: var(--radius); font: inherit; font-size: 14.875px; }
+.kit-form { max-height: 92vh; overflow-y: auto; }
+.video-slot { background: var(--card); border-radius: var(--radius); aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); padding: 18px; margin: 0 0 var(--gap); }

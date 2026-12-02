@@ -49,7 +49,7 @@ async function allSubs(env) {
 }
 
 // ---- sending: the only place that talks to the email service ----
-async function sendEmail(env, { to, subject, html, text, headers = {} }) {
+export async function sendEmail(env, { to, subject, html, text, headers = {} }) {
   if (!env.EMAIL) throw new Error("Email sending is not switched on yet (dda.lv must be set up for Cloudflare email sending).");
   await env.EMAIL.send({ to, from: FROM, replyTo: "kristaps@dda.lv", subject, html, text, headers });
 }
@@ -121,7 +121,7 @@ const page = (title, html) => new Response(`<!doctype html><html lang="en"><head
 <main class="trix-content"><h1>${esc(title)}</h1>${html}<p><a href="/">Go to dda.lv</a></p></main></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 
 // ---- the admin: anyone who may change the site's GitHub repository ----
-async function isAdmin(request) {
+export async function isAdmin(request) {
   const auth = request.headers.get("authorization") || "";
   const token = auth.replace(/^(token|Bearer)\s+/i, "");
   if (!token) return false;

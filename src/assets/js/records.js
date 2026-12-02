@@ -351,6 +351,7 @@
       if (new URL(a.href).pathname === location.pathname) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     if (onRecordsPage()) enterRecords(); else if (wasRecords) leaveRecords();
+    document.dispatchEvent(new Event("dda:page"));
     const y = push ? 0 : (history.state && history.state.y) || 0;
     if (location.hash && push) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
     else window.scrollTo({ top: y });

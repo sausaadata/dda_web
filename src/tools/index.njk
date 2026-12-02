@@ -15,6 +15,16 @@ description: "DDA Dome Layout: speaker positions, wire lengths, strut lengths, l
     };
     f.addEventListener("load", () => {
       fit();
+      // count how the calculator is used (no personal data): first use, JSON downloads, CSV copies
+      try {
+        const d = f.contentDocument;
+        let used = false;
+        d.addEventListener("click", (e) => {
+          if (!used && e.target.closest("button, input, select, canvas")) { used = true; window.ddaCount && window.ddaCount("calc_use"); }
+          if (e.target.closest("#dlj")) window.ddaCount && window.ddaCount("calc_download");
+          if (e.target.closest("#cpy")) window.ddaCount && window.ddaCount("calc_copy");
+        }, true);
+      } catch (_) {}
       try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (_) {}
     });
   })();

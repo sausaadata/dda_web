@@ -99,3 +99,64 @@ document.addEventListener("submit", async (e) => {
     }
     btn.disabled = false;
 });
+
+// Counting (no cookies, no personal data): how often the Speaker Kit page, its buttons and the
+// Dome Layout calculator are used. The numbers are on /admin/stats.html.
+window.ddaCount = (e) => {
+  try {
+    const body = JSON.stringify({ e });
+    if (!(navigator.sendBeacon && navigator.sendBeacon("/api/event", new Blob([body], { type: "application/json" }))))
+      fetch("/api/event", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+  } catch (_) {}
+};
+const countPage = () => {
+  if (document.querySelector("[data-kit-page]")) window.ddaCount("kit_view");
+  if (document.querySelector(".tool-frame")) window.ddaCount("calc_open");
+};
+countPage();
+document.addEventListener("dda:page", countPage); // after an in-site page change
+
+// Speaker Kit: "Request a quote" and "Reserve a date" open a short form; requests are saved for DDA.
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-kit-form]");
+  if (!btn) return;
+  e.preventDefault();
+  const type = btn.dataset.kitForm === "reserve" ? "reserve" : "quote";
+  window.ddaCount(`kit_${type}_open`);
+  const box = document.createElement("div");
+  box.className = "download-gate";
+  box.innerHTML = `<form class="download-gate-card kit-form" novalidate>
+    <h2>${type === "reserve" ? "Reserve a date" : "Request a quote"}</h2>
+    <p>${type === "reserve"
+      ? "Tell us when and where you would like the DDA Speaker Kit (with or without the dome). We will write back about availability."
+      : "Tell us a little about your plans, and we will send you a quote for buying or renting the DDA Speaker Kit."}</p>
+    <label>Your name<input name="name" required autocomplete="name"></label>
+    <label>Organisation<input name="organisation" autocomplete="organization"></label>
+    <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <label>Country<input name="country" autocomplete="country-name"></label>
+    ${type === "reserve" ? '<label>Dates and place<input name="dates" placeholder="e.g. 10–14 June 2027, Riga, outdoors"></label>' : ""}
+    <label>${type === "reserve" ? "Anything else" : "What are you planning?"}<textarea name="message" rows="4"></textarea></label>
+    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+    <div class="download-gate-buttons"><button class="button" type="submit">Send</button><button class="button secondary" type="button" data-close>Cancel</button></div>
+    <p class="newsletter-note" aria-live="polite"></p>
+  </form>`;
+  const close = () => box.remove();
+  box.addEventListener("click", (ev) => { if (ev.target === box || ev.target.closest("[data-close]")) close(); });
+  box.querySelector("form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const form = ev.target, note = form.querySelector(".newsletter-note");
+    const data = Object.fromEntries(new FormData(form));
+    if (!data.name.trim() || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(data.email.trim())) { note.textContent = "Please write your name and a valid email address."; return; }
+    note.textContent = "Sending…";
+    try {
+      const res = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...data, type }) });
+      const out = await res.json();
+      note.textContent = out.message || (out.ok ? "Thank you!" : "Something went wrong, please try again.");
+      if (out.ok) { form.querySelectorAll("input, textarea, button[type=submit]").forEach((el) => (el.disabled = true)); setTimeout(close, 4000); }
+    } catch (_) {
+      note.textContent = "No connection — please write to kristaps@dda.lv instead.";
+    }
+  });
+  document.body.append(box);
+  box.querySelector("input[name=name]").focus();
+});
