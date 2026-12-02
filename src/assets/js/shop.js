@@ -178,6 +178,20 @@
     }
   }
 
+  // picture galleries: arrows scroll one picture; the dots follow
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".shop-gal-btn");
+    if (!b) return;
+    const g = b.parentElement.querySelector(".shop-gallery");
+    g.scrollBy({ left: (b.classList.contains("next") ? 1 : -1) * g.clientWidth, behavior: "smooth" });
+  });
+  document.addEventListener("scroll", (e) => {
+    const g = e.target.classList && e.target.classList.contains("shop-gallery") ? e.target : null;
+    if (!g) return;
+    const i = Math.round(g.scrollLeft / g.clientWidth);
+    g.parentElement.querySelectorAll(".shop-dots span").forEach((d, k) => d.classList.toggle("on", k === i));
+  }, true);
+
   const init = () => {
     badge();
     const c = document.querySelector("[data-checkout]"); if (c && !c.dataset.ready) { c.dataset.ready = 1; checkout(c); }

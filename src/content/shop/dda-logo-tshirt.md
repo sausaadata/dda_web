@@ -2,6 +2,8 @@
 title: "DDA logo T-shirt"
 price: 25
 image: /assets/media/shop/tshirt-dda-logo.webp
+images: ["/assets/media/shop/tshirt-dda-logo-print.webp"]
+summary: "Black unisex T-shirt with the DDA logo, printed on demand in Europe."
 kind: tshirt
 fulfilment: gelato
 sizes: [S, M, L, XL, XXL]

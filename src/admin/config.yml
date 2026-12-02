@@ -162,7 +162,9 @@ collections:
     fields:
       - { name: title, label: Name, widget: string }
       - { name: price, label: Price (EUR, with VAT), widget: number, value_type: float, min: 0 }
-      - { name: image, label: Picture, widget: image }
+      - { name: image, label: Main picture, widget: image }
+      - { name: images, label: More pictures (gallery), widget: image, multiple: true, max: 12, required: false, hint: "Up to 12 more pictures. Buyers swipe through them or tap to see them full screen." }
+      - { name: summary, label: Short description (shown in the shop list), widget: text, required: false, hint: "One or two sentences. The full description below is on the product's own page (Read more)." }
       - { name: kind, label: Kind, widget: select, options: [cd, vinyl, cassette, zine, tshirt, poster, other], default: other }
       - name: fulfilment
         label: Who sends it

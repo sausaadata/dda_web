@@ -2,6 +2,8 @@
 title: "DDA\\VA IV (CD)"
 price: 12
 image: /assets/media/shop/cd-dda-va-iv.webp
+images: ["/assets/media/shop/cd-dda-va-iv-disc.webp"]
+summary: "19 tracks from the Latvian underground on one CD, with a download code."
 kind: cd
 fulfilment: own
 stock: 20

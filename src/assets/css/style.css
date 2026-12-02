@@ -252,3 +252,24 @@ body.has-mini-player { padding-bottom: 110px; }
 .bank { background: #fff; border: 2px solid transparent; border-radius: 6px; padding: 4px 8px; height: 40px; cursor: pointer; }
 .bank img { height: 28px; width: auto; display: block; }
 .bank.on { border-color: var(--link); box-shadow: 0 0 0 2px var(--link); }
+
+/* shop: product cards and picture galleries */
+.shop-grid { align-items: start; }
+.shop-item { display: flex; flex-direction: column; gap: 6px; }
+.shop-item .shop-gallery-wrap { margin: 0 0 4px; }
+.shop-item .product-size { margin: 4px 0; font-size: 14.875px; }
+.shop-item .button { align-self: flex-start; }
+.shop-item-summary { font-size: 14.875px; line-height: 1.5; margin: 0; color: var(--fg); }
+.shop-read-more { font-size: 14.875px; }
+.shop-item .product-cart-note { font-size: 13px; margin: 0; }
+.shop-gallery-wrap { position: relative; margin: 0 0 var(--gap); }
+.trix-content .shop-gallery { display: flex; flex-wrap: nowrap; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0; border-radius: 4px; }
+.shop-gallery::-webkit-scrollbar { display: none; }
+.trix-content .shop-gallery figure { flex: 0 0 100%; scroll-snap-align: start; margin: 0; }
+.shop-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; cursor: zoom-in; }
+.shop-gal-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 999px; border: 0; background: rgba(0, 0, 0, 0.55); color: #fff; font: 400 20px/1 "IBM Plex Mono", monospace; cursor: pointer; }
+.shop-gal-btn.prev { left: 6px; } .shop-gal-btn.next { right: 6px; }
+.shop-dots { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
+.shop-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.shop-dots span.on { background: var(--fg); }
+@media (min-width: 700px) { .product-grid { grid-template-columns: 1fr 1fr; align-items: start; } }

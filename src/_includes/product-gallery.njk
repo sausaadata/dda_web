@@ -1,0 +1,12 @@
+{#- A product's pictures: swipe or use the arrows; a tap opens them full screen (the site's photo viewer). -#}
+{%- set pics = [g.image].concat(g.images or []) -%}
+<div class="trix-content shop-gallery-wrap">
+  <div class="attachment-gallery shop-gallery" tabindex="0" aria-label="Pictures of {{ g.title }}">
+    {%- for src in pics %}<figure><img src="{{ src }}" alt="{{ g.title }}, picture {{ loop.index }} of {{ pics.length }}" width="1000" height="1000"{% if not loop.first %} loading="lazy"{% endif %} decoding="async"></figure>{% endfor %}
+  </div>
+  {%- if pics.length > 1 %}
+  <button type="button" class="shop-gal-btn prev" aria-label="Previous picture">‹</button>
+  <button type="button" class="shop-gal-btn next" aria-label="Next picture">›</button>
+  <div class="shop-dots" aria-hidden="true">{% for src in pics %}<span{% if loop.first %} class="on"{% endif %}></span>{% endfor %}</div>
+  {%- endif %}
+</div>

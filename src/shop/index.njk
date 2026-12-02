@@ -10,11 +10,6 @@ description: "The Dirty Deal Audio shop: records, zines, t-shirts and more."
 <p>{{ shop.intro }}</p>
 <div class="shop-grid">
 {%- for p in collections.product | sort(false, false, "data.order") %}
-  <a class="shop-item" href="{{ p.url }}">
-    <img src="{{ p.data.image }}" alt="" loading="lazy" width="1000" height="1000">
-    <span class="shop-item-title">{{ p.data.title }}</span>
-    <span class="shop-item-price">{{ p.data.price | money }}</span>
-  </a>
+  {% include "product-card.njk" %}
 {%- endfor %}
 </div>
-<p><a href="/shop/checkout/" class="button shop-cart-link" data-cart-link>Cart</a></p>

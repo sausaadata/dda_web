@@ -1,0 +1,17 @@
+{#- One product in the shop list: pictures, short text, size, "Add to cart" and "Read more". -#}
+<div class="shop-item product" data-product="{{ p.data.sku }}">
+  {%- set g = p.data %}{% include "product-gallery.njk" %}
+  <a class="shop-item-title" href="{{ p.url }}">{{ p.data.title }}</a>
+  <span class="shop-item-price">{{ p.data.price | money }}</span>
+  {%- if p.data.summary %}<p class="shop-item-summary">{{ p.data.summary }}</p>{% endif %}
+  {%- if p.data.sizes and p.data.sizes.length %}
+  <label class="product-size">Size <select name="size">{% for s in p.data.sizes %}<option{% if s == "M" %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+  {%- endif %}
+  {%- if p.data.fulfilment != "gelato" and p.data.stock is defined and p.data.stock <= 0 %}
+  <p class="product-sold-out">Sold out</p>
+  {%- else %}
+  <button class="button" type="button" data-add-to-cart="{{ p.data.sku }}">Add to cart</button>
+  {%- endif %}
+  <p class="product-cart-note" aria-live="polite"></p>
+  <a class="shop-read-more" href="{{ p.url }}">Read more →</a>
+</div>

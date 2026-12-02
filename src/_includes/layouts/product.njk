@@ -5,11 +5,12 @@ bodyClass: shop-page
 <article class="site-page product" data-product="{{ sku }}">
   <a href="/shop/" class="shop-back">← Shop</a>
   <div class="product-grid">
-    <img class="product-img" src="{{ image }}" alt="{{ title }}" width="1000" height="1000">
+    {%- set g = { image: image, images: images, title: title } %}{% include "product-gallery.njk" %}
     <div class="product-info">
       <h1 class="page-title">{{ title }}</h1>
       {%- if test %}<p class="shop-test-note">Test product — the shop is in test mode, nothing is charged.</p>{% endif %}
       <p class="product-price">{{ price | money }}</p>
+      {%- if summary %}<p class="shop-item-summary">{{ summary }}</p>{% endif %}
       {%- if sizes and sizes.length %}
       <label class="product-size">Size
         <select name="size">{% for s in sizes %}<option{% if s == "M" %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
