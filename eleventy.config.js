@@ -45,6 +45,7 @@ export default function (eleventyConfig) {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const monthsLong = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   eleventyConfig.addFilter("shortDate", (d) => `${months[d.getUTCMonth()]} ${d.getUTCDate()}`);
+  eleventyConfig.addFilter("money", (n) => "€" + Number(n || 0).toFixed(2).replace(/\.00$/, ""));
   eleventyConfig.addFilter("longDate", (d) => `${monthsLong[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`);
   eleventyConfig.addFilter("year", (d) => d.getUTCFullYear());
   eleventyConfig.addFilter("isoDate", (d) => new Date(d).toISOString());

@@ -1,0 +1,8 @@
+---
+permalink: /shop/products.json
+eleventyExcludeFromCollections: true
+---
+{#- The product list the server uses for prices and stock (so a buyer can't change prices in the browser). -#}
+{%- set out = {} -%}
+{"testMode": {{ shop.testMode | dump | safe }}, "shipping": {{ shop.shipping | dump | safe }}, "printOnDemandShipping": {{ shop.printOnDemandShipping }}, "bankTransfer": {{ shop.bankTransfer | dump | safe }},
+"products": { {%- for p in collections.product %}{{ p.data.sku | dump | safe }}: {"title": {{ p.data.title | dump | safe }}, "price": {{ p.data.price }}, "image": {{ p.data.image | dump | safe }}, "fulfilment": {{ (p.data.fulfilment or "own") | dump | safe }}, "sizes": {{ (p.data.sizes or []) | dump | safe }}, "stock": {{ (p.data.stock if p.data.stock is defined else 999) }}, "weight": {{ p.data.weight or 0 }}, "gelatoProductUid": {{ (p.data.gelatoProductUid or "") | dump | safe }}, "printFile": {{ (p.data.printFile or "") | dump | safe }}, "url": {{ p.url | dump | safe }}}{% if not loop.last %},{% endif %}{%- endfor %} }}

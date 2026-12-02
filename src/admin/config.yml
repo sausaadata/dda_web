@@ -148,6 +148,37 @@ collections:
       - { name: updated, label: Updated, widget: hidden }
       - { name: body, label: Text, widget: visual, hint: "Select text, then use the buttons above it. Tap a picture or video to change, move or remove it." }
 
+  - name: shop
+    label: Shop
+    label_singular: Product
+    description: "Products in the shop. “Own stock” is sent by DDA; “Print on demand” T-shirts are printed and sent by Gelato. Orders: the 🛒 Orders button."
+    folder: src/content/shop
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} — €{{price}}"
+    sortable_fields: [order, title, price]
+    fields:
+      - { name: title, label: Name, widget: string }
+      - { name: price, label: Price (EUR, with VAT), widget: number, value_type: float, min: 0 }
+      - { name: image, label: Picture, widget: image }
+      - { name: kind, label: Kind, widget: select, options: [cd, vinyl, cassette, zine, tshirt, poster, other], default: other }
+      - name: fulfilment
+        label: Who sends it
+        widget: select
+        options: [{ label: "Own stock (sent by DDA)", value: own }, { label: "Print on demand (Gelato)", value: gelato }]
+        default: own
+      - { name: stock, label: In stock (own stock only), widget: number, value_type: int, required: false, default: 10 }
+      - { name: sizes, label: Sizes, widget: list, required: false, hint: "For T-shirts, e.g. S, M, L, XL" }
+      - { name: gelatoProductUid, label: Gelato product code, widget: string, required: false, hint: "Print on demand only. {size} is replaced by the chosen size. Find codes with the Gelato test on the Orders page." }
+      - { name: printFile, label: Print file (PNG, large), widget: image, required: false, hint: "Print on demand only: the design that is printed." }
+      - { name: weight, label: Weight (grams), widget: number, value_type: int, required: false }
+      - { name: order, label: Position in the shop, widget: number, value_type: int, required: false, default: 10 }
+      - { name: test, label: Test product (marked as test), widget: boolean, required: false, default: false }
+      - { name: draft, label: Hidden (not in the shop), widget: boolean, required: false, default: false }
+      - { name: body, label: Description, widget: visual }
+
   - name: settings
     label: Site settings
     files:
@@ -178,3 +209,32 @@ collections:
               - { name: href, label: Link, widget: string }
               - { name: icon, label: Icon, widget: image }
           - { name: newsletterText, label: Newsletter text (HTML), widget: text }
+      - name: shop
+        label: Shop settings (delivery prices, bank transfer, test mode)
+        file: src/_data/shop.json
+        format: json
+        fields:
+          - { name: testMode, label: "Test mode (shows test notes; switch off when the real Montonio keys are in)", widget: boolean }
+          - { name: currency, label: Currency, widget: hidden }
+          - { name: seller, label: Seller, widget: string }
+          - { name: intro, label: Shop introduction, widget: text }
+          - name: bankTransfer
+            label: Bank transfer
+            widget: object
+            fields:
+              - { name: enabled, label: Offer bank transfer, widget: boolean }
+              - { name: recipient, label: Recipient, widget: string }
+              - { name: iban, label: IBAN, widget: string }
+              - { name: bic, label: BIC, widget: string }
+              - { name: note, label: Note for the buyer, widget: text }
+          - name: shipping
+            label: Delivery methods
+            widget: list
+            summary: "{{label}} — €{{price}}"
+            fields:
+              - { name: id, label: Code (no spaces), widget: string }
+              - { name: label, label: Name shown to buyers, widget: string }
+              - { name: countries, label: "Countries (LV, EE, … or EU, WORLD)", widget: list }
+              - { name: price, label: Price (EUR), widget: number, value_type: float }
+              - { name: pickup, label: "Parcel machines (omniva) — leave empty for address delivery", widget: string, required: false }
+          - { name: printOnDemandShipping, label: Delivery price for print-on-demand items (EUR), widget: number, value_type: float }

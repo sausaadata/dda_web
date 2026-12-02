@@ -1,0 +1,10 @@
+---
+layout: base.njk
+title: Cart and checkout
+bodyClass: shop-page
+permalink: /shop/checkout/
+---
+<h1 class="page-title">Cart</h1>
+{%- if shop.testMode %}<p class="shop-test-note">Test mode: you will pay in Montonio's test system; nothing is charged.</p>{% endif %}
+<div data-checkout></div>
+<noscript><p>The cart needs JavaScript. You can also order by email: kristaps@dda.lv</p></noscript>

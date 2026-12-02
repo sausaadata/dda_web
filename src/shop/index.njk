@@ -1,0 +1,20 @@
+---
+layout: base.njk
+title: Shop
+bodyClass: shop-page
+permalink: /shop/
+description: "The Dirty Deal Audio shop: records, zines, t-shirts and more."
+---
+<h1 class="page-title">Shop</h1>
+{%- if shop.testMode %}<p class="shop-test-note">The shop is in test mode: payments go to Montonio's test system and nothing is charged.</p>{% endif %}
+<p>{{ shop.intro }}</p>
+<div class="shop-grid">
+{%- for p in collections.product | sort(false, false, "data.order") %}
+  <a class="shop-item" href="{{ p.url }}">
+    <img src="{{ p.data.image }}" alt="" loading="lazy" width="1000" height="1000">
+    <span class="shop-item-title">{{ p.data.title }}</span>
+    <span class="shop-item-price">{{ p.data.price | money }}</span>
+  </a>
+{%- endfor %}
+</div>
+<p><a href="/shop/checkout/" class="button shop-cart-link" data-cart-link>Cart</a></p>

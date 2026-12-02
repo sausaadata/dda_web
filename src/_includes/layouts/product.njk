@@ -1,0 +1,28 @@
+---
+layout: base.njk
+bodyClass: shop-page
+---
+<article class="site-page product" data-product="{{ sku }}">
+  <a href="/shop/" class="shop-back">← Shop</a>
+  <div class="product-grid">
+    <img class="product-img" src="{{ image }}" alt="{{ title }}" width="1000" height="1000">
+    <div class="product-info">
+      <h1 class="page-title">{{ title }}</h1>
+      {%- if test %}<p class="shop-test-note">Test product — the shop is in test mode, nothing is charged.</p>{% endif %}
+      <p class="product-price">{{ price | money }}</p>
+      {%- if sizes and sizes.length %}
+      <label class="product-size">Size
+        <select name="size">{% for s in sizes %}<option{% if s == "M" %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+      </label>
+      {%- endif %}
+      {%- if fulfilment != "gelato" and stock is defined and stock <= 0 %}
+      <p class="product-sold-out">Sold out</p>
+      {%- else %}
+      <button class="button" type="button" data-add-to-cart="{{ sku }}">Add to cart</button>
+      {%- endif %}
+      <p class="product-cart-note" aria-live="polite"></p>
+      <div class="trix-content">{{ content | safe }}</div>
+      <p class="product-delivery">{% if fulfilment == "gelato" %}Printed on demand and sent from a print studio in Europe, usually within 5–8 working days.{% else %}Sent from Laidi Palace, Latvia — Omniva parcel machines in the Baltics, post elsewhere.{% endif %}</p>
+    </div>
+  </div>
+</article>

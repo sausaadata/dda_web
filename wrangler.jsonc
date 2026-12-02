@@ -11,6 +11,9 @@
     // the website's own pages and files go straight to the assets; only /records/app/ runs the Worker code
     "run_worker_first": ["/records/*", "/newsletter/*", "/feeds/*", "/api/*"]
   },
+  // Shop: Montonio test system ("sandbox") until switched to "live"; Gelato orders as drafts (never printed)
+  // until switched to "order". The keys themselves are secrets, set in the Cloudflare dashboard.
+  "vars": { "MONTONIO_ENV": "sandbox", "GELATO_MODE": "draft" },
   // R2 also keeps the newsletter's subscriber list (folder "newsletter/", private)
   "r2_buckets": [{ "binding": "RECORDS", "bucket_name": "dda-records" }]
   // Newsletter email (Cloudflare email sending). Switch on once dda.lv is set up for it in the

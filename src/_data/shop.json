@@ -1,0 +1,22 @@
+{
+  "testMode": true,
+  "currency": "EUR",
+  "seller": "SIA Skandu Fabrika",
+  "intro": "Records, zines, t-shirts and other things from Dirty Deal Audio. T-shirts are printed on demand in Europe, close to you.",
+  "bankTransfer": {
+    "enabled": true,
+    "recipient": "SIA Skandu Fabrika",
+    "iban": "[IBAN]",
+    "bic": "[BIC]",
+    "note": "Please pay within 7 days. We send the order when the payment arrives."
+  },
+  "shipping": [
+    { "id": "omniva_lv", "label": "Omniva parcel machine (Latvia)", "countries": ["LV"], "price": 3.5, "pickup": "omniva" },
+    { "id": "omniva_ee", "label": "Omniva parcel machine (Estonia)", "countries": ["EE"], "price": 4.5, "pickup": "omniva" },
+    { "id": "omniva_lt", "label": "Omniva parcel machine (Lithuania)", "countries": ["LT"], "price": 4.5, "pickup": "omniva" },
+    { "id": "post_eu", "label": "Post (European Union)", "countries": ["EU"], "price": 9 },
+    { "id": "post_world", "label": "Post (rest of the world)", "countries": ["WORLD"], "price": 15 },
+    { "id": "pickup_laidi", "label": "Pick up at Laidi Palace (free)", "countries": ["LV"], "price": 0 }
+  ],
+  "printOnDemandShipping": 6
+}

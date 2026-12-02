@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Shop orders — DDA HQ admin</title>
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    main { max-width: 680px; margin: 0 auto; }
+    section { background: var(--card); border-radius: 8px; padding: 22px; margin: 0 0 22px; }
+    h2 { font-size: 21px; margin: 0 0 12px; }
+    .order { border-top: 1px solid var(--line); padding: 12px 0; font-size: 14.875px; }
+    .order p { margin: 3px 0; }
+    .status { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; background: #333; }
+    .status.paid { background: rgb(14, 84, 44); } .status.shipped { background: rgb(28, 57, 142); } .status.awaiting_transfer, .status.pending { background: rgb(113, 84, 18); } .status.cancelled, .status.failed { background: rgb(129, 24, 26); }
+    .row { display: flex; gap: 9px; flex-wrap: wrap; margin: 8px 0; align-items: center; }
+    select, input { background: #000; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 14px; }
+    pre { white-space: pre-wrap; font-size: 12px; background: #000; padding: 10px; border-radius: 8px; max-height: 360px; overflow: auto; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+<header class="site-header"><a class="site-header-avatar-link" href="/admin/"><img class="avatar" src="/assets/logo.png" alt=""></a>
+  <div><div class="site-title"><a href="/admin/">DDA HQ admin</a></div><nav class="site-nav"><ul><li><a href="/admin/">Posts and pages</a></li><li><a href="/admin/newsletter.html">Newsletter</a></li><li><a href="/admin/stats.html">Numbers</a></li><li><a href="/shop/">Shop</a></li></ul></nav></div></header>
+<hr>
+<main>
+  <h1 class="page-title">Shop orders</h1>
+  <p id="signin" hidden>Sign in to the <a href="/admin/">admin panel</a> first (on this device), then come back to this page.</p>
+  <div id="app" hidden>
+    <p class="muted" id="conn"></p>
+    <section>
+      <h2>Orders <span id="count"></span></h2>
+      <div class="row"><select id="filter"><option value="">All</option><option value="paid">Paid — to send</option><option value="awaiting_transfer">Waiting for bank transfer</option><option value="pending">Payment not finished</option><option value="shipped">Sent</option><option value="cancelled">Cancelled</option></select>
+        <button class="button secondary" id="csv" type="button">Download (CSV)</button></div>
+      <div id="orders"></div>
+    </section>
+    <section>
+      <h2>Gelato test (print on demand)</h2>
+      <p class="muted">Step by step: find the T-shirt product codes, ask Gelato for a price to Latvia, then make a draft order. Draft orders are never printed or charged; you can see them in the Gelato dashboard.</p>
+      <div class="row"><button class="button secondary" type="button" data-g="catalogs">1. Catalogs</button>
+        <input id="gcat" value="t-shirts" size="12" aria-label="Catalog"><button class="button secondary" type="button" data-g="search">2. Search products</button></div>
+      <div class="row"><input id="guid" placeholder="product code (productUid)" style="flex:1;min-width:220px" aria-label="Product code">
+        <select id="gcountry" aria-label="Country"><option>LV</option><option>EE</option><option>LT</option><option>DE</option><option>FI</option></select></div>
+      <div class="row"><button class="button secondary" type="button" data-g="quote">3. Price quote</button><button class="button" type="button" data-g="draft">4. Draft order</button></div>
+      <p id="gnote" class="muted"></p>
+      <pre id="gout" hidden></pre>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  let token = null;
+  try { token = JSON.parse(localStorage.getItem("sveltia-cms.user") || "null")?.token || null; } catch (_) {}
+  const $ = (id) => document.getElementById(id);
+  if (!token) { $("signin").hidden = false; return; }
+  $("app").hidden = false;
+  const api = async (path, body) => {
+    const r = await fetch(path, { method: body ? "POST" : "GET", headers: { authorization: "token " + token, "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 401) { $("app").hidden = true; $("signin").hidden = false; throw new Error("sign in"); }
+    return r.json();
+  };
+  const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const LABEL = { paid: "paid — to send", shipped: "sent", awaiting_transfer: "waiting for transfer", pending: "payment not finished", cancelled: "cancelled", failed: "failed" };
+  let orders = [];
+  function draw() {
+    const f = $("filter").value;
+    const list = orders.filter((o) => !f || o.status === f);
+    $("count").textContent = `(${orders.length})`;
+    $("orders").innerHTML = list.map((o) => `<div class="order">
+      <p><strong>${esc(o.ref)}</strong> <span class="status ${o.status}">${LABEL[o.status] || o.status}</span>${o.test ? ' <span class="muted">test</span>' : ""} · <span class="muted">${new Date(o.created).toLocaleString("en-GB")}</span></p>
+      <p>${esc(o.customer.name)} · <a href="mailto:${esc(o.customer.email)}">${esc(o.customer.email)}</a>${o.customer.phone ? " · " + esc(o.customer.phone) : ""}</p>
+      <p>${o.lines.map((l) => `${l.qty} × ${esc(l.title)}${l.fulfilment === "gelato" ? " (Gelato)" : ""}`).join("<br>")}</p>
+      <p>Delivery: ${esc(o.shippingLabel)}${o.pickup ? " — " + esc(o.pickup.name) : ""}${o.address?.line1 ? " — " + esc([o.address.line1, o.address.line2, o.address.postCode, o.address.city, o.address.country].filter(Boolean).join(", ")) : ""}</p>
+      <p>Total €${o.total.toFixed(2)} · ${esc(o.payment?.method)}${o.payment?.bank ? " (" + esc(o.payment.bank) + ")" : ""}</p>
+      ${o.gelato ? `<p>Gelato: ${o.gelato.error ? "<span style='color:#f66151'>" + esc(o.gelato.error) + "</span>" : esc(o.gelato.orderType) + " " + esc(o.gelato.id)}</p>` : ""}
+      ${o.tracking ? `<p>Tracking: ${esc(o.tracking)}</p>` : ""}
+      <div class="row">${o.status === "awaiting_transfer" ? `<button class="button secondary" data-set="paid" data-ref="${o.ref}">Transfer arrived</button>` : ""}
+        ${o.status === "paid" ? `<button class="button" data-set="shipped" data-ref="${o.ref}">Mark as sent</button>` : ""}
+        ${["pending", "awaiting_transfer", "paid"].includes(o.status) ? `<button class="button secondary" data-set="cancelled" data-ref="${o.ref}">Cancel</button>` : ""}</div>
+    </div>`).join("") || '<p class="muted">No orders.</p>';
+  }
+  async function load() {
+    const d = await api("/api/admin/orders");
+    orders = d.orders || [];
+    $("conn").textContent = `Montonio: ${d.montonio} · Gelato: ${d.gelato}`;
+    draw();
+  }
+  $("filter").onchange = draw;
+  $("orders").onclick = async (e) => {
+    const b = e.target.closest("[data-set]");
+    if (!b) return;
+    let tracking = "";
+    if (b.dataset.set === "shipped") tracking = prompt("Tracking number or note (optional):") || "";
+    if (b.dataset.set === "cancelled" && !confirm("Cancel this order?")) return;
+    await api("/api/admin/orders", { ref: b.dataset.ref, status: b.dataset.set, tracking });
+    load();
+  };
+  $("csv").onclick = () => {
+    const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
+    const csv = "created,ref,status,name,email,items,total,delivery\n" + orders.map((o) => [o.created, o.ref, o.status, o.customer.name, o.customer.email, o.lines.map((l) => l.qty + "x " + l.title).join("; "), o.total, o.shippingLabel].map(q).join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "dda-shop-orders.csv"; a.click();
+  };
+  document.querySelector("section:last-of-type").onclick = async (e) => {
+    const b = e.target.closest("[data-g]");
+    if (!b) return;
+    $("gnote").textContent = "Asking Gelato…"; $("gout").hidden = true;
+    try {
+      const d = await api("/api/admin/gelato", { action: b.dataset.g, catalog: $("gcat").value.trim(), productUid: $("guid").value.trim(), country: $("gcountry").value });
+      if (!d.ok) { $("gnote").textContent = d.message; $("gout").textContent = JSON.stringify(d.details || {}, null, 1); $("gout").hidden = !d.details; return; }
+      const data = d.data;
+      if (b.dataset.g === "search") {
+        const uids = (data.products || []).map((p) => p.productUid);
+        $("gnote").textContent = `${uids.length} products found. Click a code to use it.`;
+        $("gout").innerHTML = uids.map((u) => `<a href="#" data-uid="${esc(u)}">${esc(u)}</a>`).join("\n");
+      } else if (b.dataset.g === "quote") {
+        const q = data.quotes?.[0];
+        $("gnote").textContent = q ? `Product €${q.products.map((p) => p.price).join(" + ")}; printed in ${q.fulfillmentCountry}; delivery: ${q.shipmentMethods.map((m) => `${m.name} €${m.price} (${m.minDeliveryDays}–${m.maxDeliveryDays} days)`).join(", ")}` : "No quote.";
+        $("gout").textContent = JSON.stringify(data, null, 1);
+      } else {
+        $("gnote").textContent = b.dataset.g === "draft" ? `Draft order made: ${data.id} (status ${data.fulfillmentStatus}). See it in the Gelato dashboard → Orders → Drafts.` : "Done.";
+        $("gout").textContent = JSON.stringify(data, null, 1);
+      }
+      $("gout").hidden = false;
+    } catch (err) { $("gnote").textContent = err.message; }
+  };
+  $("gout").addEventListener("click", (e) => { const a = e.target.closest("[data-uid]"); if (a) { e.preventDefault(); $("guid").value = a.dataset.uid; } });
+  load();
+})();
+</script>
+</body>
+</html>
