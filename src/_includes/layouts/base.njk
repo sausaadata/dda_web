@@ -34,7 +34,7 @@
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="{{ shareImg }}">
-  <script>try{if(localStorage.getItem("dda-wide"))document.documentElement.classList.add("wide")}catch(e){}</script>
+  <script>try{localStorage.removeItem("dda-wide")}catch(e){}</script>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/style.css">
   <script src="/assets/js/app.js" defer></script>
@@ -49,15 +49,8 @@
     </a>
     <div>
       <div class="site-title"><a href="/">{{ site.title }}</a></div>
-      <nav class="site-nav" aria-label="Main">
-        <ul>
-          {%- for item in site.nav %}
-          <li><a class="site-nav-link" href="{{ item.href }}"{% if item.href | isExternal %} rel="noopener"{% endif %}{% if page.url == item.href %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
-          {%- endfor %}
-        </ul>
-      </nav>
-      {#- the full-screen view (/v3/) shows the menu in sections instead (Site settings → Menu in sections) -#}
-      <nav class="site-nav-groups" aria-label="Main">
+      {#- the menu, in sections (admin: Site settings → Menu) -#}
+      <nav class="site-nav site-nav-groups" aria-label="Main">
         {%- for group in site.navGroups %}
         <ul>
           {%- for item in group.items %}
@@ -90,7 +83,6 @@
       </blockquote>
     </div>
   </footer>
-  <button class="wide-toggle" type="button" onclick="try{localStorage.removeItem('dda-wide')}catch(e){};document.documentElement.classList.remove('wide')">Normal width</button>
   <div class="offline-note" hidden>You are offline. Pages you have opened before still work.</div>
 </body>
 </html>

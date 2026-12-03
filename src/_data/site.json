@@ -7,14 +7,6 @@
   "replyByEmail": "https://letterbird.co/dirtydealaudio",
   "nav": [
     {
-      "label": "Blog",
-      "href": "/posts/"
-    },
-    {
-      "label": "Events",
-      "href": "/events/"
-    },
-    {
       "label": "Touring dome",
       "href": "/touringdome/"
     },
@@ -23,32 +15,32 @@
       "href": "/residency/"
     },
     {
-      "label": "Tutorials",
-      "href": "/tutorials/"
-    },
-    {
       "label": "Speaker Kit",
       "href": "/speaker-kit/"
     },
     {
-      "label": "Tools",
-      "href": "/tools/"
+      "label": "Blog",
+      "href": "/posts/"
+    },
+    {
+      "label": "Events",
+      "href": "/events/"
+    },
+    {
+      "label": "Tutorials",
+      "href": "/tutorials/"
     },
     {
       "label": "Skolas Soma",
       "href": "/skolassoma/"
     },
     {
-      "label": "Records",
-      "href": "/records/"
-    },
-    {
       "label": "Shop",
       "href": "/shop/"
     },
     {
-      "label": "Gallery",
-      "href": "/gallery/"
+      "label": "Records",
+      "href": "/records/"
     },
     {
       "label": "About",
@@ -96,10 +88,6 @@
         {
           "label": "Speaker Kit",
           "href": "/speaker-kit/"
-        },
-        {
-          "label": "Tools",
-          "href": "/tools/"
         }
       ]
     },

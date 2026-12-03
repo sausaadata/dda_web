@@ -195,15 +195,8 @@ collections:
           - { name: description, label: Site description (for search engines), widget: text }
           - { name: logo, label: Logo, widget: image }
           - { name: replyByEmail, label: “Reply by email” link, widget: string }
-          - name: nav
-            label: Menu
-            widget: list
-            summary: "{{label}} → {{href}}"
-            fields:
-              - { name: label, label: Text, widget: string }
-              - { name: href, label: Link, widget: string }
           - name: navGroups
-            label: Menu in sections (full-screen view)
+            label: Menu (in sections)
             widget: list
             summary: "{{items.0.label}} …"
             fields:

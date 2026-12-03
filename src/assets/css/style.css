@@ -283,46 +283,7 @@ body.has-mini-player { padding-bottom: 110px; }
 .shop-dots span.on { background: var(--fg); }
 @media (min-width: 700px) { .product-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
 
-/* Third design (/v3/): the same site across the whole screen */
-html.wide body > * { max-width: none; }
-html.wide body { padding-left: 3vw; padding-right: 3vw; }
-html.wide .shop-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-html.wide .photo-grid { grid-template-columns: repeat(5, 1fr); }
-html.wide .post-list-item { grid-template-columns: 140px 1fr; }
-html.wide .tool-frame, html.wide .records-frame { width: 100%; }
-html.wide .records-dock.mini .records-dock-bar, html.wide .records-dock.mini .records-frame { max-width: none; }
-@media (min-width: 1100px) { html.wide .trix-content > p, html.wide .trix-content > blockquote > p, html.wide .trix-content > ul, html.wide .trix-content > ol { font-size: 19px; } }
-.wide-toggle { display: none; position: fixed; left: 12px; bottom: 12px; z-index: 46; background: #161616; color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font: 600 13px "IBM Plex Mono", monospace; cursor: pointer; }
-html.wide .wide-toggle { display: block; }
-body.has-mini-player .wide-toggle { bottom: 120px; }
-
-/* full-screen view: the menu in four sections */
-.site-nav-groups { display: none; }
-html.wide .site-nav { display: none; }
-html.wide .site-nav-groups { display: flex; flex-wrap: wrap; gap: 4px 0; margin-top: 4px; }
-html.wide .site-nav-groups ul { list-style: none; margin: 0; padding: 0 22px 0 0; display: flex; flex-wrap: wrap; column-gap: 14px; }
-html.wide .site-nav-groups ul + ul { padding-left: 22px; border-left: 1px solid var(--line); }
-@media (max-width: 700px) {
-  html.wide .site-nav-groups { flex-direction: column; gap: 8px; }
-  html.wide .site-nav-groups ul + ul { border-left: 0; padding-left: 0; }
-}
-
-/* full-screen view: posts side by side, in rows of two, then three (a 6-column grid) */
-.post-cards { display: none; }
-@media (min-width: 900px) {
-  html.wide .post-list { display: none; }
-  html.wide .post-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 36px 27px; }
-  html.wide .post-card { grid-column: span 2; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--fg); background: var(--card); border-radius: var(--radius); padding: 18px; }
-  html.wide .post-card:nth-child(5n+1), html.wide .post-card:nth-child(5n+2) { grid-column: span 3; }
-  html.wide .post-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 4px; }
-  html.wide .post-card-date { color: var(--muted); font-size: 14.875px; }
-  html.wide .post-card-title { color: var(--link); text-decoration: underline; text-underline-offset: 2px; font-weight: 700; font-size: 19px; line-height: 1.35; }
-  html.wide .post-card-text { font-size: 14.875px; line-height: 1.55; overflow-wrap: anywhere; }
-  html.wide .post-card-title { overflow-wrap: anywhere; }
-  html.wide .post-card:hover .post-card-title { text-decoration-thickness: 2px; }
-  /* home page: the news cards the same way; other blocks (lines, newsletter) across the whole width */
-  html.wide .home .site-page > .trix-content { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 27px; align-items: start; }
-  html.wide .home .site-page > .trix-content > * { grid-column: 1 / -1; }
-  html.wide .home .site-page > .trix-content > blockquote { grid-column: span 2; }
-  html.wide .home .site-page > .trix-content > blockquote:nth-of-type(5n+1), html.wide .home .site-page > .trix-content > blockquote:nth-of-type(5n+2) { grid-column: span 3; }
-}
+/* the menu in sections: more space between sections than between links */
+.site-nav-groups { display: flex; flex-wrap: wrap; column-gap: 30px; row-gap: 2px; }
+.site-nav-groups ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 14px; }
+@media (max-width: 600px) { .site-nav-groups { flex-direction: column; row-gap: 6px; } }
