@@ -6,4 +6,16 @@ permalink: /posts/
 <div class="site-page">
   {%- set list = collections.posts %}
   {% include "post-list.njk" %}
+  {#- the full-screen view (/v3/) shows the posts as cards instead, two and three side by side -#}
+  <div class="post-cards">
+    {%- for post in collections.posts %}
+    {%- set img = post.templateContent | firstImage %}
+    <a class="post-card" href="{{ post.url }}">
+      {%- if img %}<img src="{{ img | replace('.webp', '-640.webp') if (img.startsWith('/assets/media/') and '/uploads/' not in img and 'rails-' not in img) else img }}" alt="" loading="lazy" decoding="async">{% endif %}
+      <span class="post-card-date"><time datetime="{{ post.date | isoDate }}">{{ post.date | longDate }}</time></span>
+      <span class="post-card-title">{{ post.data.title }}</span>
+      <span class="post-card-text">{{ (post.data.excerpt or post.templateContent) | stripHtml | truncate(220) | safe }}</span>
+    </a>
+    {%- endfor %}
+  </div>
 </div>

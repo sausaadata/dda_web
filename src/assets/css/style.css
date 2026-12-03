@@ -306,3 +306,23 @@ html.wide .site-nav-groups ul + ul { padding-left: 22px; border-left: 1px solid 
   html.wide .site-nav-groups { flex-direction: column; gap: 8px; }
   html.wide .site-nav-groups ul + ul { border-left: 0; padding-left: 0; }
 }
+
+/* full-screen view: posts side by side, in rows of two, then three (a 6-column grid) */
+.post-cards { display: none; }
+@media (min-width: 900px) {
+  html.wide .post-list { display: none; }
+  html.wide .post-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 36px 27px; }
+  html.wide .post-card { grid-column: span 2; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--fg); background: var(--card); border-radius: var(--radius); padding: 18px; }
+  html.wide .post-card:nth-child(5n+1), html.wide .post-card:nth-child(5n+2) { grid-column: span 3; }
+  html.wide .post-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 4px; }
+  html.wide .post-card-date { color: var(--muted); font-size: 14.875px; }
+  html.wide .post-card-title { color: var(--link); text-decoration: underline; text-underline-offset: 2px; font-weight: 700; font-size: 19px; line-height: 1.35; }
+  html.wide .post-card-text { font-size: 14.875px; line-height: 1.55; overflow-wrap: anywhere; }
+  html.wide .post-card-title { overflow-wrap: anywhere; }
+  html.wide .post-card:hover .post-card-title { text-decoration-thickness: 2px; }
+  /* home page: the news cards the same way; other blocks (lines, newsletter) across the whole width */
+  html.wide .home .site-page > .trix-content { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 27px; align-items: start; }
+  html.wide .home .site-page > .trix-content > * { grid-column: 1 / -1; }
+  html.wide .home .site-page > .trix-content > blockquote { grid-column: span 2; }
+  html.wide .home .site-page > .trix-content > blockquote:nth-of-type(5n+1), html.wide .home .site-page > .trix-content > blockquote:nth-of-type(5n+2) { grid-column: span 3; }
+}
