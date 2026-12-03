@@ -202,6 +202,18 @@ collections:
             fields:
               - { name: label, label: Text, widget: string }
               - { name: href, label: Link, widget: string }
+          - name: navGroups
+            label: Menu in sections (full-screen view)
+            widget: list
+            summary: "{{items.0.label}} …"
+            fields:
+              - name: items
+                label: Links in this section
+                widget: list
+                summary: "{{label}} → {{href}}"
+                fields:
+                  - { name: label, label: Text, widget: string }
+                  - { name: href, label: Link, widget: string }
           - name: footerLinks
             label: Footer links
             widget: list

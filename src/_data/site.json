@@ -81,5 +81,71 @@
     "profile": "https://mastodon.social/@dirtydealaudio",
     "creator": "@dirtydealaudio@mastodon.social"
   },
-  "socialImage": "/assets/social_preview.png"
+  "socialImage": "/assets/social_preview.png",
+  "navGroups": [
+    {
+      "items": [
+        {
+          "label": "Touring dome",
+          "href": "/touringdome/"
+        },
+        {
+          "label": "Residency",
+          "href": "/residency/"
+        },
+        {
+          "label": "Speaker Kit",
+          "href": "/speaker-kit/"
+        },
+        {
+          "label": "Tools",
+          "href": "/tools/"
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "label": "Blog",
+          "href": "/posts/"
+        },
+        {
+          "label": "Events",
+          "href": "/events/"
+        },
+        {
+          "label": "Tutorials",
+          "href": "/tutorials/"
+        },
+        {
+          "label": "Skolas Soma",
+          "href": "/skolassoma/"
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "label": "Shop",
+          "href": "/shop/"
+        },
+        {
+          "label": "Records",
+          "href": "/records/"
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "label": "About",
+          "href": "/about/"
+        },
+        {
+          "label": "Contact",
+          "href": "/contacts/"
+        }
+      ]
+    }
+  ]
 }

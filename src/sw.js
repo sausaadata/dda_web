@@ -1,7 +1,7 @@
 // DDA HQ web app — service worker.
 // Pages: network first, the saved copy when offline. Site files (CSS, JS, fonts, icons): cache first.
 // Images: cached as they are viewed, up to a limit, so visited posts keep their pictures offline.
-const VERSION = "v37";
+const VERSION = "v38";
 const CORE = `dda-core-${VERSION}`;
 const PAGES = `dda-pages-${VERSION}`;
 const IMAGES = `dda-images-${VERSION}`;
