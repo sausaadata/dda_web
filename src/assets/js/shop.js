@@ -8,17 +8,11 @@
   const EU = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE"];
   const COUNTRIES = { LV: "Latvia", EE: "Estonia", LT: "Lithuania", FI: "Finland", SE: "Sweden", DK: "Denmark", DE: "Germany", PL: "Poland", NL: "Netherlands", BE: "Belgium", FR: "France", AT: "Austria", IT: "Italy", ES: "Spain", PT: "Portugal", IE: "Ireland", CZ: "Czechia", SK: "Slovakia", SI: "Slovenia", HR: "Croatia", HU: "Hungary", RO: "Romania", BG: "Bulgaria", GR: "Greece", CY: "Cyprus", MT: "Malta", LU: "Luxembourg", NO: "Norway", CH: "Switzerland", GB: "United Kingdom", US: "United States", CA: "Canada", JP: "Japan", AU: "Australia" };
 
-  // "Cart (2)" next to the menu when something is in the cart
+  // the number on the cart icon in the header
   function badge() {
     const n = load().reduce((a, i) => a + i.qty, 0);
-    let b = document.querySelector(".cart-badge");
-    if (!n) { b?.parentElement?.remove(); return; }
-    if (!b) {
-      const li = document.createElement("li");
-      b = document.createElement("a"); b.className = "cart-badge"; b.href = "/shop/checkout/";
-      li.append(b); document.querySelector(".site-nav ul")?.append(li);
-    }
-    b.textContent = `Cart (${n})`;
+    document.querySelectorAll(".cart-count").forEach((c) => { c.textContent = n; c.hidden = !n; });
+    document.querySelectorAll(".cart-icon").forEach((a) => a.setAttribute("aria-label", n ? `Cart, ${n} item${n > 1 ? "s" : ""}` : "Cart, empty"));
   }
 
   document.addEventListener("click", (e) => {
@@ -178,19 +172,31 @@
     }
   }
 
-  // picture galleries: arrows scroll one picture; the dots follow
+  // picture galleries: one picture at a time; arrows, swipe or arrow keys change it; a tap shows it full screen
+  function step(wrap, d) {
+    const figs = [...wrap.querySelectorAll(".shop-gallery figure")];
+    if (figs.length < 2) return;
+    const i = Math.max(0, figs.findIndex((f) => f.classList.contains("on")));
+    const n = (i + d + figs.length) % figs.length;
+    figs[i].classList.remove("on"); figs[n].classList.add("on");
+    wrap.querySelectorAll(".shop-dots span").forEach((s, k) => s.classList.toggle("on", k === n));
+  }
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".shop-gal-btn");
-    if (!b) return;
-    const g = b.parentElement.querySelector(".shop-gallery");
-    g.scrollBy({ left: (b.classList.contains("next") ? 1 : -1) * g.clientWidth, behavior: "smooth" });
+    if (b) step(b.closest(".shop-gallery-wrap"), b.classList.contains("next") ? 1 : -1);
   });
-  document.addEventListener("scroll", (e) => {
-    const g = e.target.classList && e.target.classList.contains("shop-gallery") ? e.target : null;
-    if (!g) return;
-    const i = Math.round(g.scrollLeft / g.clientWidth);
-    g.parentElement.querySelectorAll(".shop-dots span").forEach((d, k) => d.classList.toggle("on", k === i));
-  }, true);
+  document.addEventListener("keydown", (e) => {
+    const g = e.target.closest && e.target.closest(".shop-gallery");
+    if (g && (e.key === "ArrowRight" || e.key === "ArrowLeft")) step(g.closest(".shop-gallery-wrap"), e.key === "ArrowRight" ? 1 : -1);
+  });
+  let touch = null;
+  document.addEventListener("touchstart", (e) => { const g = e.target.closest(".shop-gallery"); touch = g ? { g, x: e.touches[0].clientX } : null; }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.x;
+    if (Math.abs(dx) > 40) { step(touch.g.closest(".shop-gallery-wrap"), dx < 0 ? 1 : -1); touch.g.dataset.swiped = "1"; setTimeout(() => delete touch?.g?.dataset.swiped, 400); }
+    touch = null;
+  }, { passive: true });
 
   const init = () => {
     badge();

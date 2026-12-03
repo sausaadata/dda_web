@@ -34,6 +34,7 @@
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="{{ shareImg }}">
+  <script>try{if(localStorage.getItem("dda-wide"))document.documentElement.classList.add("wide")}catch(e){}</script>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/style.css">
   <script src="/assets/js/app.js" defer></script>
@@ -56,6 +57,7 @@
         </ul>
       </nav>
     </div>
+    <a class="cart-icon" href="/shop/checkout/" aria-label="Cart" title="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.5-1.2L20.6 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="cart-count" hidden></span></a>
   </header>
   <hr class="site-hr">
   <main class="site-main" id="main">
@@ -78,6 +80,7 @@
       </blockquote>
     </div>
   </footer>
+  <button class="wide-toggle" type="button" onclick="try{localStorage.removeItem('dda-wide')}catch(e){};document.documentElement.classList.remove('wide')">Normal width</button>
   <div class="offline-note" hidden>You are offline. Pages you have opened before still work.</div>
 </body>
 </html>

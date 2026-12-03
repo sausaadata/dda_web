@@ -23,6 +23,8 @@
     .page_grid .release { width: auto !important; max-width: none !important; margin: 0 !important; }
     .page_grid .release img { width: 100% !important; height: auto !important; aspect-ratio: 1; object-fit: cover; }
     @media (max-width: 520px) { .page_grid > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+    @media (min-width: 1100px) { .page_grid > div { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+    @media (min-width: 1500px) { .page_grid > div { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
     /* album page: the cover across the whole column, the title and buttons below it */
     .page_split:has(> .cover) { display: block !important; }
     .page_split > .cover a.image { pointer-events: none !important; cursor: default !important; }

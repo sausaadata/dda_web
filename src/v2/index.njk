@@ -1,0 +1,70 @@
+---
+permalink: /v2/
+eleventyExcludeFromCollections: true
+---
+{#- A second design for dda.lv (a test): a wall of pictures from every blog post, inspired by eloileco.xyz,
+    in DDA's own colours and type. Light: small pictures that load as you scroll, almost no script. -#}
+{%- set tiles = [] -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Dirty Deal Audio — spatial sound, residency, records</title>
+  <meta name="description" content="{{ site.description }}">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/assets/icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/v2.css">
+</head>
+<body>
+  <header class="v2-head">
+    <a class="v2-name" href="/v2/">Dirty Deal Audio <span>— spatial sound, residency, records, tools</span></a>
+    <details class="v2-infos">
+      <summary>Infos</summary>
+      <nav aria-label="Main">
+        <ul>
+          {%- for item in site.nav %}<li><a href="{{ item.href }}">{{ item.label }}</a></li>{% endfor %}
+          <li><a href="/shop/checkout/">Cart</a></li>
+          <li><a href="/">The classic site →</a></li>
+        </ul>
+        <p class="v2-about">DDA is a sound art collective from Laidi Palace, Kuldīga region, Latvia: an Ambisonics studio and residency, a touring dome, Ambisonics Weekend, records, and the DDA Speaker Kit.</p>
+        <p><a href="mailto:kristaps@dda.lv">kristaps@dda.lv</a> · <a href="https://mastodon.social/@dirtydealaudio" rel="me noopener" target="_blank">Mastodon</a> · <a href="https://pixelfed.social/dirtydealaudio" rel="noopener" target="_blank">Pixelfed</a></p>
+      </nav>
+    </details>
+  </header>
+
+  <main class="v2-wall">
+    {#- the sections of the site first, then every blog post that has a picture, newest first -#}
+    {%- set sections = [
+      { url: "/speaker-kit/", title: "DDA Speaker Kit", tags: "product · in development", img: "/assets/media/kit-1-outdoors.webp", small: "/assets/media/kit-1-outdoors-640.webp" },
+      { url: "/records/", title: "Records", tags: "22 albums · free download", img: "/assets/media/shop/cd-dda-va-iv.webp", small: "" },
+      { url: "/residency/", title: "Residency & studio", tags: "Laidi Palace · 17.2 Ambisonics", img: "/assets/media/ksxlu409mkn2pcc0aww41ypxasic.webp", small: "/assets/media/ksxlu409mkn2pcc0aww41ypxasic-640.webp" },
+      { url: "/touringdome/", title: "Touring dome", tags: "10 m · 21 speakers", img: "/assets/media/1zt9qxtm657wfli3u44a3n0d6n6i.webp", small: "/assets/media/1zt9qxtm657wfli3u44a3n0d6n6i-640.webp" }
+    ] %}
+    {%- for s in sections %}
+    <a class="v2-tile v2-tile--section" href="{{ s.url }}">
+      <img src="{{ s.small or s.img }}"{% if s.small %} srcset="{{ s.small }} 640w, {{ s.img }} 1200w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 25vw"{% endif %} alt="" loading="lazy" decoding="async">
+      <span class="v2-title">{{ s.title }}</span>
+      <span class="v2-tags">{{ s.tags }}</span>
+    </a>
+    {%- endfor %}
+    {%- for p in collections.posts %}
+      {%- set img = p.templateContent | firstImage %}
+      {%- if img %}
+      {%- set small = img | replace(".webp", "-640.webp") if (img.startsWith("/assets/media/") and "/uploads/" not in img and "rails-" not in img) else "" %}
+    <a class="v2-tile" href="{{ p.url }}">
+      <img src="{{ small or img }}"{% if small %} srcset="{{ small }} 640w, {{ img }} 1200w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 25vw"{% endif %} alt="" loading="lazy" decoding="async">
+      <span class="v2-title">{{ p.data.title }}</span>
+      <span class="v2-tags"><time datetime="{{ p.date | isoDate }}">{{ p.date | longDate }}</time>{% if p.data.topics and p.data.topics.length %} · {{ p.data.topics | join(" · ") }}{% endif %}</span>
+    </a>
+      {%- endif %}
+    {%- endfor %}
+  </main>
+
+  <footer class="v2-foot">
+    <p>Dirty Deal Audio · Laidi Palace, Kuldīga region, Latvia · <a href="/">classic site</a> · <a href="/posts_feed">RSS</a></p>
+  </footer>
+</body>
+</html>

@@ -66,7 +66,7 @@ updateOnline();
   }
   document.addEventListener("click", (e) => {
     const img = e.target.closest(".trix-content img");
-    if (!img || img.closest("a") || img.closest(".footer-links")) return;
+    if (!img || img.closest("a") || img.closest(".footer-links") || img.closest("[data-swiped]")) return;
     e.preventDefault();
     const scope = img.closest(".attachment-gallery, .photo-grid") || img.closest(".trix-content");
     const list = [...scope.querySelectorAll("img")].filter((i) => !i.closest("a") && (i.naturalWidth || i.width) > 120);

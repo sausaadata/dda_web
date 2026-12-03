@@ -236,7 +236,14 @@ body.has-mini-player { padding-bottom: 110px; }
 .product-size { display: block; margin: 0 0 18px; }
 .product-size select, .checkout-form select { margin-left: 9px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; font: inherit; font-size: 14.875px; }
 .product-delivery, .muted { color: var(--muted); font-size: 14.875px; }
-.cart-badge { background: var(--link); color: #000 !important; border-radius: 999px; padding: 0 10px; font-weight: 600; text-decoration: none !important; }
+/* cart: an icon in the header, with the number of things in the cart */
+.site-header { position: relative; }
+.cart-icon { position: absolute; right: 0; top: 4px; display: block; width: 44px; height: 44px; color: var(--fg); text-decoration: none; }
+.cart-icon svg { width: 30px; height: 30px; display: block; margin: 7px; }
+.cart-icon:hover { color: var(--link); }
+.cart-count { position: absolute; right: 0; top: 0; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--link); color: #000; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; box-sizing: border-box; }
+.cart-count[hidden] { display: none; }
+.site-header > div { padding-right: 48px; }
 .cart-table { width: 100%; border-collapse: collapse; margin: 0 0 var(--gap); }
 .cart-table td { padding: 8px 6px 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
 .cart-table .n { text-align: right; white-space: nowrap; }
@@ -263,9 +270,11 @@ body.has-mini-player { padding-bottom: 110px; }
 .shop-read-more { font-size: 14.875px; }
 .shop-item .product-cart-note { font-size: 13px; margin: 0; }
 .shop-gallery-wrap { position: relative; margin: 0 0 var(--gap); }
-.trix-content .shop-gallery { display: flex; flex-wrap: nowrap; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0; border-radius: 4px; }
+.trix-content .shop-gallery { display: block; margin: 0; border-radius: 4px; overflow: hidden; touch-action: pan-y; }
 .shop-gallery::-webkit-scrollbar { display: none; }
-.trix-content .shop-gallery figure { flex: 0 0 100%; scroll-snap-align: start; margin: 0; }
+.trix-content .shop-gallery figure { display: none; margin: 0; }
+.trix-content .shop-gallery figure.on { display: block; animation: shopfade 0.25s ease; }
+@keyframes shopfade { from { opacity: 0.4; } to { opacity: 1; } }
 .shop-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; cursor: zoom-in; }
 .shop-gal-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 999px; border: 0; background: rgba(0, 0, 0, 0.55); color: #fff; font: 400 20px/1 "IBM Plex Mono", monospace; cursor: pointer; }
 .shop-gal-btn.prev { left: 6px; } .shop-gal-btn.next { right: 6px; }
@@ -273,3 +282,16 @@ body.has-mini-player { padding-bottom: 110px; }
 .shop-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
 .shop-dots span.on { background: var(--fg); }
 @media (min-width: 700px) { .product-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+/* Third design (/v3/): the same site across the whole screen */
+html.wide body > * { max-width: none; }
+html.wide body { padding-left: 3vw; padding-right: 3vw; }
+html.wide .shop-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html.wide .photo-grid { grid-template-columns: repeat(5, 1fr); }
+html.wide .post-list-item { grid-template-columns: 140px 1fr; }
+html.wide .tool-frame, html.wide .records-frame { width: 100%; }
+html.wide .records-dock.mini .records-dock-bar, html.wide .records-dock.mini .records-frame { max-width: none; }
+@media (min-width: 1100px) { html.wide .trix-content > p, html.wide .trix-content > blockquote > p, html.wide .trix-content > ul, html.wide .trix-content > ol { font-size: 19px; } }
+.wide-toggle { display: none; position: fixed; left: 12px; bottom: 12px; z-index: 46; background: #161616; color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font: 600 13px "IBM Plex Mono", monospace; cursor: pointer; }
+html.wide .wide-toggle { display: block; }
+body.has-mini-player .wide-toggle { bottom: 120px; }

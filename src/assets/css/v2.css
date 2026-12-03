@@ -1,0 +1,44 @@
+/* dda.lv, second design (/v2/): a picture wall in DDA's colours (black, white, blue) and IBM Plex Mono.
+   Masonry columns, rounded pictures, small captions: inspired by eloileco.xyz. Light on purpose:
+   one stylesheet, small lazy-loaded pictures and no script. */
+:root { --bg: #0b0b0c; --fg: #f2f0ea; --muted: rgba(242, 240, 234, 0.55); --link: #62a0ea; --r: 8px; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 "IBM Plex Mono", ui-monospace, monospace; }
+a { color: inherit; }
+
+.v2-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 10px 20px 8px; background: linear-gradient(var(--bg) 75%, rgba(11, 11, 12, 0)); }
+.v2-name { font-weight: 700; text-transform: uppercase; letter-spacing: -0.02em; text-decoration: none; font-size: clamp(26px, 4.4vw, 64px); line-height: 0.95; }
+.v2-name span { color: var(--muted); font-weight: 400; }
+.v2-infos { flex: none; position: relative; }
+.v2-infos summary { list-style: none; cursor: pointer; font-weight: 700; font-size: clamp(22px, 2.6vw, 40px); line-height: 1; padding: 4px 0; color: var(--link); }
+.v2-infos summary::-webkit-details-marker { display: none; }
+.v2-infos summary::after { content: " ↘"; }
+.v2-infos[open] summary::after { content: " ×"; }
+.v2-infos nav { position: absolute; right: 0; top: 100%; width: min(360px, 86vw); background: #161617; border-radius: var(--r); padding: 18px 20px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); }
+.v2-infos ul { list-style: none; margin: 0 0 12px; padding: 0; }
+.v2-infos li a { display: block; padding: 5px 0; font-size: 18px; text-decoration: none; }
+.v2-infos li a:hover, .v2-infos li a:focus { color: var(--link); }
+.v2-about { color: var(--muted); font-size: 13px; }
+.v2-infos p a { color: var(--link); }
+
+/* the wall */
+.v2-wall { column-count: 4; column-gap: 14px; padding: 6px 20px 20px; }
+.v2-tile { display: block; break-inside: avoid; margin: 0 0 20px; text-decoration: none; }
+.v2-tile img { display: block; width: 100%; height: auto; border-radius: var(--r); background: #1a1a1b; transition: filter 0.2s ease, transform 0.2s ease; }
+.v2-tile:hover img, .v2-tile:focus img { filter: brightness(1.12); transform: translateY(-2px); }
+.v2-tile:focus { outline: 2px solid var(--link); outline-offset: 4px; border-radius: var(--r); }
+.v2-title { display: block; margin: 8px 2px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.3; }
+.v2-tags { display: block; margin: 2px 2px 0; font-size: 12px; color: var(--muted); }
+.v2-tile--section .v2-title { color: var(--link); font-size: 14px; }
+
+.v2-foot { padding: 20px; color: var(--muted); font-size: 12px; }
+.v2-foot a { color: var(--link); }
+
+@media (max-width: 1100px) { .v2-wall { column-count: 3; } }
+@media (max-width: 800px) { .v2-wall { column-count: 2; } }
+@media (max-width: 520px) {
+  .v2-wall { column-count: 1; padding: 6px 12px 16px; }
+  .v2-head { padding: 10px 12px 8px; }
+  .v2-title { font-size: 14px; } .v2-tags { font-size: 13px; }
+}
