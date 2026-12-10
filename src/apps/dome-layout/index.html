@@ -182,6 +182,12 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--wash)}tr.sel td{backg
     <p class="note" id="hubNote" style="margin-top:10px"></p></div>
 </section>
 
+<section id="pipeSec"><h2>Strut pipes</h2>
+  <p class="note" style="margin-bottom:10px">Plastic pipes, Ø50 mm, for the struts of this dome: how many stock pipes to buy and what the struts weigh. Counts use the hub centre to hub centre length plus 3 mm per cut, so they are on the safe side.</p>
+  <div class="tw"><table id="tPipe"></table></div>
+  <p class="note" id="pipeNote" style="margin-top:8px"></p>
+</section>
+
 <footer><p class="note" id="tFoot">DDA Speaker Kit description ..</p><p class="note" id="foot"></p><p class="note refs">References: Matthias Kronlachner, <a href="https://github.com/kronihias/dome-loudspeaker-layout-generator" target="_blank" rel="noopener">Dome Loudspeaker Layout Generator on GitHub</a>, licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a> (<a href="https://www.matthiaskronlachner.com/dome-layout/" target="_blank" rel="noopener">online version</a>). The speaker JSON uses the LoudspeakerLayout format of the <a href="https://plugins.iem.at" target="_blank" rel="noopener">IEM AllRADecoder</a>.</p></footer>
 </main>
 <script>
@@ -1090,7 +1096,7 @@ function roomDraw(){
   label('ROOM '+R.w.toFixed(1)+' × '+R.l.toFixed(1)+' × '+R.h.toFixed(1)+' M  '+RM.pts.length+' SPK'+(RM.subs.length?' '+RM.subs.length+' SUB':''),10,Hc-12);
 }
 function roomAll(){roomBuild();roomUI();roomDraw();}
-const DOME_SECS=[$('section.ctl'),$('section.stage'),$('#stats').closest('section'),$('#loud').closest('section'),$('section.cols')];
+const DOME_SECS=[$('#pipeSec'),$('section.ctl'),$('section.stage'),$('#stats').closest('section'),$('#loud').closest('section'),$('section.cols')];
 function showPage(){
   const room=st.page==='room'; DOME_SECS.forEach(s=>{if(s)s.hidden=room;}); $('#roomPage').hidden=!room;
   $('#segPage').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.page));
@@ -1130,7 +1136,24 @@ $('#rCpy').onclick=()=>{
   try{navigator.clipboard.writeText(t).then(()=>{$('#rStat').textContent='Copied';setTimeout(()=>$('#rStat').textContent='',1500);ta.hidden=true;}).catch(()=>{ta.hidden=false;ta.select();});}catch(_){ta.hidden=false;ta.select();}
 };
 if(/room/.test(location.hash))st.page='room';
-function update(){ build(); ui(); draw(); roomAll(); }
+/* ---------- strut pipes: plastic only, Ø50 mm (typical values, not measured) ---------- */
+const PIPES=[
+  {n:'PE100 water pipe, black, SDR11',d:'50 × 4.6 mm',stock:6,kgm:0.62,stiff:1.5,cold:'excellent, to −40 °C',sun:'excellent (black)',use:'all year outdoors'},
+  {n:'PVC-U pressure pipe',d:'50 × 2.4 mm',stock:5,kgm:0.50,stiff:3,cold:'brittle below 0 °C',sun:'medium, paint it',use:'warm season, stiffest'},
+  {n:'EVOEL SM, PVC, N750',d:'50 × 2 mm',stock:3,kgm:0.42,stiff:2.5,cold:'brittle below 0 °C',sun:'medium, paint it',use:'warm season, lighter'},
+  {n:'EVOEL SM-0H, PP, N750',d:'50 × 2 mm',stock:3,kgm:0.27,stiff:1,cold:'fair',sun:'poor',use:'indoors and summer'},
+  {n:'Pipelife PP-HT sewer pipe',d:'50 × 1.8 mm',stock:2,kgm:0.25,stiff:0.9,cold:'cracks in hard frost',sun:'poor',use:'indoors'},
+  {n:'Wavin WAFIX PP, white',d:'50 × 1.8 mm',stock:2,kgm:0.33,stiff:0.9,cold:'cracks in hard frost',sun:'poor',use:'indoors'},
+  {n:'Pipelife Master 3+ PP, sound-damping',d:'50 × 1.8 mm',stock:2,kgm:null,stiff:null,cold:'fair',sun:'poor',use:'indoors, quiet'},
+  {n:'ASTO+ sound-damping pipe',d:'DN 50',stock:3,kgm:null,stiff:null,cold:'fair',sun:'poor',use:'indoors, quiet, heavy'}];
+function pipeUI(){
+  const pieces=[]; M.classes.forEach(k=>{for(let i=0;i<k.count;i++)pieces.push(k.len+3);});
+  const tot=pieces.reduce((a,b)=>a+b,0)/1000, longest=Math.max(...M.classes.map(k=>k.len))/1000, L='style="text-align:left"';
+  $('#tPipe').innerHTML='<thead><tr><th>Pipe</th><th '+L+'>Size</th><th>Stock m</th><th>Pipes to buy</th><th>Struts kg</th><th title="Resistance to bending and buckling, PP pipe = 1">Stiffness</th><th '+L+'>Cold</th><th '+L+'>Sun</th><th '+L+'>Best for</th></tr></thead><tbody>'+
+    PIPES.map(p=>{const pk=packPipes(pieces,p.stock*1000);return '<tr><td>'+p.n+'</td><td '+L+'>'+p.d+'</td><td>'+p.stock+'</td><td>'+(pk.tooLong?'too short':pk.bins)+'</td><td>'+(p.kgm?f1(tot*p.kgm,0):'–')+'</td><td>'+(p.stiff?p.stiff+'×':'–')+'</td><td '+L+'>'+p.cold+'</td><td '+L+'>'+p.sun+'</td><td '+L+'>'+p.use+'</td></tr>';}).join('')+'</tbody>';
+  $('#pipeNote').innerHTML='This dome: '+M.dome.edges.length+' struts, '+f1(tot,1)+' m of pipe in all, longest strut '+f1(longest,2)+' m. <b>Recommendation:</b> black PE100 water pipe for all-year outdoor use (frost and sun do not harm it, but it bends more than PVC, so test one strut with a hub and a speaker on it); PVC-U pressure pipe, painted with outdoor paint, for the warm season (stiffest, but do not knock it in frost); the PP pipes for indoor and summer use. The 2 m pipes (Pipelife PP-HT and Master 3+, Wavin WAFIX) are too short when the longest strut is over 2 m; ASTO+ comes in 3 m. The sound-damping pipes (Master 3+, ASTO+) damp vibration best but are heavier; their weight and stiffness are not known here (–). Where to buy in Latvia: PVC-U pressure pipe at Sanistal or Kros, EVOEL pipes from Evopipes dealers (elektrika.lv, esales.lv), PP-HT at Depo or Prof.lv, PE100 at building and plumbing shops (ask for straight sticks, not coils). Weights and stiffness are typical values, not measured; the joints at the hubs usually fail before the pipe does.';
+}
+function update(){ build(); ui(); draw(); roomAll(); pipeUI(); }
 const footSync=()=>{$('#foot').hidden=$('#tFoot').textContent.trim()!=='';};
 
 /* ---------- events ---------- */
@@ -1284,7 +1307,7 @@ function zoomBy(k){ if(st.view==='out')st.zoom=clamp(st.zoom*k,.6,4); else st.fo
 wrap.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*0.0012));},{passive:false});
 window.addEventListener('resize',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>{const r=wrap.getBoundingClientRect();if(Math.round(r.width)!==CW||Math.round(r.height)!==CH)resize();}).observe(wrap);
-build(); ui(); resize(); footSync(); roomAll(); showPage();
+build(); ui(); resize(); footSync(); roomAll(); pipeUI(); showPage();
 if(document.fonts&&document.fonts.load){document.fonts.load('17px "IBM Plex Mono"').then(()=>{draw();roomDraw();}).catch(()=>{});}
 window.__dda={st,get M(){return M;},update,draw};
 {
