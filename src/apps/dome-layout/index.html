@@ -108,6 +108,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--wash)}tr.sel td{backg
     <div><label for="iFoot">Description at the bottom (empty = automatic text)</label><textarea id="iFoot" maxlength="3000" style="min-height:140px"></textarea></div>
     <div class="tbtns"><button type="submit" class="tg">Save</button><button type="button" class="tg" id="tCancel">Cancel</button></div>
   </form>
+  <div class="seg" id="segPage" aria-label="Page" style="margin-top:16px"><button type="button" class="tab" data-v="dome">Dome layout</button><button type="button" class="tab" data-v="room">Room layout</button></div>
 </header>
 
 <section class="ctl" aria-label="Dome settings">
@@ -150,18 +151,24 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--wash)}tr.sel td{backg
 </section>
 
 
-<section><h2>Speakers in a room</h2>
-  <p class="note" style="margin-bottom:12px">Use the same speaker layout without the dome: each speaker keeps its direction from the listener and is moved out along that line to the nearest wall or the ceiling (the method of Matthias Kronlachner’s Wall Mount Planner). Coordinates are from the middle of the room floor, under the listener: X to the front, Y to the left, height above the floor.</p>
-  <style>#rwrap{position:relative;aspect-ratio:16/10;background:#555;touch-action:none;cursor:grab;user-select:none;max-width:100%}#rwrap:active{cursor:grabbing}#rwrap canvas{position:absolute;inset:0;width:100%;height:100%}</style>
-  <div class="ctl" style="border-top:0;padding-top:0;margin-bottom:12px">
-    <div class="f"><span>Room</span><div class="seg" id="segRoom"><button type="button" data-v="round">Round</button><button type="button" data-v="rect">Rectangular</button></div></div>
-    <div class="f" id="fRd"><label for="rD">Diameter, m</label><div class="num"><input id="rD" type="number" min="2" max="200" step="0.1" inputmode="decimal" style="width:5em;border-inline:1px solid var(--ink)"></div></div>
-    <div class="f" id="fRw"><label for="rW">Width, left to right, m</label><div class="num"><input id="rW" type="number" min="2" max="200" step="0.1" inputmode="decimal" style="width:5em;border-inline:1px solid var(--ink)"></div></div>
-    <div class="f" id="fRl"><label for="rL">Length, front to back, m</label><div class="num"><input id="rL" type="number" min="2" max="200" step="0.1" inputmode="decimal" style="width:5em;border-inline:1px solid var(--ink)"></div></div>
+<section id="roomPage" hidden><h2>Room layout</h2>
+  <p class="note" style="margin-bottom:12px">The dome’s speaker layout in a rectangular room. Each speaker keeps its direction from the listener and is moved out along that line to the nearest wall or the ceiling (the method of Matthias Kronlachner’s Wall Mount Planner). The lowest ring stands on the floor, at most 20 cm from the wall, so no speaker stands in the middle of the room. Coordinates are from the middle of the floor, under the listener: X to the front, Y to the left, height above the floor.</p>
+  <style>#rwrap{position:relative;aspect-ratio:16/10;background:#555;touch-action:none;cursor:grab;user-select:none;max-width:100%}#rwrap:active{cursor:grabbing}#rwrap canvas{position:absolute;inset:0;width:100%;height:100%}#rwrap:fullscreen{aspect-ratio:auto;width:100vw;height:100vh}</style>
+  <div class="ctl" style="margin-bottom:12px">
+    <div class="f"><label for="rLay">Speaker layout</label><select id="rLay"></select></div>
+    <div class="f"><label for="rW">Width, left to right, m</label><div class="num"><input id="rW" type="number" min="3" max="200" step="0.1" inputmode="decimal" style="width:5em;border-inline:1px solid var(--ink)"></div></div>
+    <div class="f"><label for="rL">Length, front to back, m</label><div class="num"><input id="rL" type="number" min="3" max="200" step="0.1" inputmode="decimal" style="width:5em;border-inline:1px solid var(--ink)"></div></div>
     <div class="f"><label for="rH">Height, m</label><div class="num"><input id="rH" type="number" min="2" max="100" step="0.1" inputmode="decimal" style="width:5em;border-inline:1px solid var(--ink)"></div></div>
+    <div class="f"><span>Subs</span><div class="seg" id="rSubs"><button type="button" data-v="0">None</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div></div>
+    <div class="f"><span>Interface, at the wall</span><div class="seg" id="rSide"><button type="button" data-v="0">Front</button><button type="button" data-v="1">Left</button><button type="button" data-v="2">Back</button><button type="button" data-v="3">Right</button></div></div>
+    <div class="f"><span>People, 1.5 m from the walls</span><div class="seg" id="rPpl"><button type="button" data-v="off">No people</button><button type="button" data-v="sit">Sitting 1.3 m</button><button type="button" data-v="stand">Standing 1.75 m</button></div></div>
+  </div>
+  <div class="ctl" style="border-top:0;padding-top:0;margin-bottom:12px;align-items:flex-start">
+    <div class="f"><span>Show</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="tg" id="rAim">Aim to sweet spot lines</button><button type="button" class="tg" id="rWires">Wires</button></div></div>
+    <div class="f"><span>Room view</span><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="rView"><button type="button" class="tab" data-v="out">Outside</button><button type="button" class="tab" data-v="in">Inside</button></div><button type="button" class="tg" id="rFull">Full screen</button></div></div>
   </div>
   <div class="frame"><div id="rwrap"><canvas id="rcv"></canvas></div></div>
-  <p class="hint" id="rHint">Drag to rotate, scroll or pinch to zoom.</p>
+  <p class="hint" id="rHint"></p>
   <div class="stats" id="rStats" style="margin:10px 0 14px"></div>
   <div class="tw"><table id="tRoom"></table></div>
   <button type="button" class="row cp" id="rCpy" style="width:auto">Copy room positions as CSV</button> <button type="button" class="row cp" id="rDl" style="width:auto">Download room speaker JSON</button> <span class="tstat" id="rStat" aria-live="polite"></span>
@@ -922,97 +929,207 @@ function ui(){
   const lg=rows.length?Math.max(...rows.map(r=>r.wire)):0, sh=rows.length?Math.min(...rows.map(r=>r.wire)):0;
   $('#foot').innerHTML='Speaker wire runs along the struts from each hub to the floor hub on the <b>'+SIDES[st.side].toLowerCase()+'</b> side (H'+(M.entry+1)+'), down to the floor, then '+f1(M.run,2)+' m to the interface, plus 10% slack. Shortest '+f1(sh,1)+' m, longest '+f1(lg,1)+' m. All subs share one interface channel, so one wire runs along the floor outside the dome from the interface past every sub, with a short spur into each cabinet. Subs sit evenly around the dome, each next to a floor strut. Cut is the wire rounded up to the next 0.5 m. Angles are measured from the sweet spot, '+EAR.toFixed(1)+' m above the floor hub level; front is azimuth 0°, left is positive. The 21-speaker layout on 3v 3/8 is your layout drawing; other counts are an even number of rings of five spaced from the floor up, plus the top speaker, with twice as many speakers at ear level as on the ground when that fits. Channel 1 is on the lowest ring and the last channel is the top speaker. Capacity: people stand in concentric circles, everyone, head included, inside the dome and at least 1 m from the struts, 0.68 m apart (set so a 10 m dome holds 80 standing). People are drawn in green, struts in one colour per length. The dome covers only part of a sphere, so decode with imaginary speakers below the floor (AllRAD).';
 }
-/* ---------- speakers in a room (after M. Kronlachner's Wall Mount Planner: each speaker direction is cast from the listener to the nearest room surface) ---------- */
-st.room={shape:'round',d:14,w:12,l:16,h:6,yaw:-0.9,pitch:0.42,zoom:1};
+/* ---------- room layout (after M. Kronlachner's Wall Mount Planner: each speaker direction is cast from the listener to the nearest wall or the ceiling) ---------- */
+st.room={w:12,l:16,h:6,subs:1,side:0,people:'off',view:'out',aim:true,wires:true,yaw:-0.9,pitch:0.42,zoom:1,iyaw:0,ipitch:0.15,fov:1.75};
+st.page='dome';
+const WALL_GAP=0.2, PPL_GAP=1.5, IFACE_GAP=0.3;
 const rcv=$('#rcv'), rwrap=$('#rwrap'), rcx=rcv.getContext('2d'); let RW=0,RH=0,RD=1,RM=null;
-const SURF={'x+':'Front wall','x-':'Back wall','y+':'Left wall','y-':'Right wall','z+':'Ceiling','z-':'Floor','w':'Wall'};
+const WALLS={'x+':'front wall','x-':'back wall','y+':'left wall','y-':'right wall'};
+function layoutOpts(){const save=st.type,o=[];Object.keys(DOMES).forEach(t=>{st.type=t;allowedCounts(buildDome(t)).forEach(n=>o.push([t,n]));});st.type=save;return o;}
 function roomBuild(){
-  const R=st.room, round=R.shape==='round', hx=(round?R.d:R.l)/2, hy=(round?R.d:R.w)/2, rr=R.d/2;
-  const pts=M.rows.map(r=>{
-    const v=vsub(M.pos[r.i],M.S), l=vlen(v), d=[v[0]/l,v[1]/l,v[2]/l], c=[];
-    if(round){const h=Math.hypot(d[0],d[1]); if(h>1e-9)c.push([rr/h,'w']);}
-    else{ if(Math.abs(d[0])>1e-9)c.push([hx/Math.abs(d[0]),d[0]>0?'x+':'x-']); if(Math.abs(d[1])>1e-9)c.push([hy/Math.abs(d[1]),d[1]>0?'y+':'y-']); }
-    if(d[2]>1e-9)c.push([(Math.max(R.h,EAR+0.3)-EAR)/d[2],'z+']); else if(d[2]<-1e-9)c.push([EAR/-d[2],'z-']);
-    c.sort((a,b)=>a[0]-b[0]); const [t,sf]=c[0];
-    return {i:r.i,ch:r.ch,col:M.ringCol(r.i),sf,x:d[0]*t,y:d[1]*t,z:EAR+d[2]*t,dist:t,az:r.az,el:r.el};
+  const R=st.room, hx=R.l/2, hy=R.w/2, H=Math.max(R.h,EAR+0.3), P=4*hx+4*hy;
+  // the wall base as one loop: front wall (x+), left (y+), back (x-), right (y-); s = metres along it
+  const CS=[0,2*hy,2*hy+2*hx,4*hy+2*hx], CP=[[hx,-hy],[hx,hy],[-hx,hy],[-hx,-hy]];
+  const sOf=(w,x,y)=>w==='x+'?y+hy:w==='y+'?2*hy+(hx-x):w==='x-'?2*hy+2*hx+(hy-y):4*hy+2*hx+(x+hx);
+  const at=s=>{s=((s%P)+P)%P;for(let k=3;k>=0;k--)if(s>=CS[k]-1e-9){const a=CP[k],b=CP[(k+1)%4],len=k%2?2*hx:2*hy,u=(s-CS[k])/len;return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];}};
+  const along=(s0,s1,dir)=>{ // walk the wall base from s0 to s1 (dir +1 or -1, or the shorter way), corners included
+    const d=((s1-s0)%P+P)%P; if(dir==null)dir=d<=P/2?1:-1; const len=dir>0?d:P-d;
+    const cs=CS.map(c=>[c,dir>0?((c-s0)%P+P)%P:((s0-c)%P+P)%P]).filter(c=>c[1]>1e-9&&c[1]<len-1e-9).sort((a,b)=>a[1]-b[1]);
+    return {len,pts:[at(s0)].concat(cs.map(c=>at(c[0])),[at(s1)])};};
+  const nearWall=(x,y)=>[[hx-x,'x+'],[x+hx,'x-'],[hy-y,'y+'],[y+hy,'y-']].sort((a,b)=>a[0]-b[0])[0];
+  const foot=(w,x,y)=>w==='x+'?[hx,y]:w==='x-'?[-hx,y]:w==='y+'?[x,hy]:[x,-hy];
+  const sI=[hy,2*hy+hx,2*hy+2*hx+hy,4*hy+2*hx+hx][R.side], wI=['x+','y+','x-','y-'][R.side], Ib=at(sI);
+  const In=wI==='x+'?[-1,0]:wI==='x-'?[1,0]:wI==='y+'?[0,-1]:[0,1], I=[Ib[0]+In[0]*IFACE_GAP,Ib[1]+In[1]*IFACE_GAP,0];
+  const pts=M.rows.map((r,k)=>{
+    const v=vsub(M.pos[r.i],M.S), l=vlen(v), d=[v[0]/l,v[1]/l,v[2]/l], hd=Math.hypot(d[0],d[1]);
+    let x,y,z,sf,w,floor=M.ringOf[r.i]===0; // the lowest dome ring stands on the floor
+    if(!floor){
+      const c=[]; if(Math.abs(d[0])>1e-9)c.push([hx/Math.abs(d[0]),d[0]>0?'x+':'x-']); if(Math.abs(d[1])>1e-9)c.push([hy/Math.abs(d[1]),d[1]>0?'y+':'y-']);
+      if(d[2]>1e-9)c.push([(H-EAR)/d[2],'z+']); else if(d[2]<-1e-9)c.push([EAR/-d[2],'z-']);
+      c.sort((a,b)=>a[0]-b[0]); const [t,s]=c[0];
+      if(s==='z-')floor=true; else {x=d[0]*t;y=d[1]*t;z=EAR+d[2]*t;sf=s;}
+    }
+    if(floor){ // on the floor, along the same azimuth, 20 cm from the wall
+      const ux=d[0]/hd,uy=d[1]/hd; let t=Infinity;
+      if(Math.abs(ux)>1e-9)t=Math.min(t,(hx-WALL_GAP)/Math.abs(ux)); if(Math.abs(uy)>1e-9)t=Math.min(t,(hy-WALL_GAP)/Math.abs(uy));
+      x=ux*t;y=uy*t;z=0;sf='fl';
+    }
+    // wire: to the wall, down the wall, then along the wall base to the interface
+    const path=[[x,y,z]]; let len=0;
+    if(sf==='z+'){const [dw,ww]=nearWall(x,y),f=foot(ww,x,y);path.push([f[0],f[1],H],[f[0],f[1],0]);len=dw+H;w=ww;}
+    else if(sf==='fl'){const [dw,ww]=nearWall(x,y),f=foot(ww,x,y);path.push([f[0],f[1],0]);len=dw;w=ww;}
+    else{path.push([x,y,0]);len=z;w=sf;}
+    const f0=path[path.length-1], run=along(sOf(w,f0[0],f0[1]),sI);
+    run.pts.slice(1).forEach(q=>path.push([q[0],q[1],0])); path.push(I); len+=run.len+IFACE_GAP;
+    const dv=[x,y,z-EAR], dist=vlen(dv), wire=len*SLACK;
+    return {i:r.i,ch:r.ch,col:M.ringCol(r.i),sf,w,x,y,z,dist,az:Math.atan2(dv[1],dv[0])*180/Math.PI,el:Math.asin(dv[2]/dist)*180/Math.PI,
+      wire,cut:Math.ceil(wire*2)/2,path,color:cableColor(k),
+      name:sf==='z+'?'Ceiling':sf==='fl'?'Floor, '+WALLS[w]:WALLS[sf][0].toUpperCase()+WALLS[sf].slice(1)};
   });
   const dmax=pts.length?Math.max(...pts.map(p=>p.dist)):1;
   pts.forEach(p=>{p.delay=(dmax-p.dist)/SOUND*1000;p.gain=20*Math.log10(p.dist/dmax);});
-  RM={pts,dmax,dmin:pts.length?Math.min(...pts.map(p=>p.dist)):0};
+  // subs on the floor against the walls; all on one wire from the interface
+  const m=0.15+SUBD/2, SP4={1:[[hx-m,0,'x+']],2:[[hx-m,hy-m,'x+'],[hx-m,-hy+m,'x+']],3:[[hx-m,hy-m,'x+'],[hx-m,-hy+m,'x+'],[-hx+m,0,'x-']],4:[[hx-m,hy-m,'x+'],[hx-m,-hy+m,'x+'],[-hx+m,hy-m,'x-'],[-hx+m,-hy+m,'x-']]};
+  const subs=(SP4[R.subs]||[]).map(([x,y,w],k)=>({ch:'S'+(k+1),x,y,w,s:sOf(w,...foot(w,x,y))}));
+  let sub=null;
+  if(subs.length){
+    const o=subs.map(sb=>((sb.s-sI)%P+P)%P).sort((a,b)=>a-b); let best=null; // go one way to some subs, back, then the other way to the rest
+    for(let j=0;j<=o.length;j++){const a=j?o[j-1]:0,b=j<o.length?P-o[j]:0;[[2*a+b,a,b,1],[a+2*b,a,b,-1]].forEach(c=>{if(!best||c[0]<best[0])best=c;});}
+    const [run0,a,b,first]=best, legs=[]; if(first>0){if(a)legs.push(along(sI,sI+a,1),along(sI+a,sI,-1));if(b)legs.push(along(sI,sI-b,-1));}else{if(b)legs.push(along(sI,sI-b,-1),along(sI-b,sI,1));if(a)legs.push(along(sI,sI+a,1));}
+    const path=[I]; legs.forEach(L=>L.pts.forEach(q=>path.push([q[0],q[1],0.02])));
+    const len=run0+IFACE_GAP+subs.length*0.3, wire=len*SLACK;
+    sub={ch:'SUB',n:subs.length,wire,cut:Math.ceil(wire*2)/2,path,color:cableColor(pts.length)};
+  }
+  // people: rows 0.68 m apart, everyone at least 1.5 m from the walls
+  const fit=kind=>{const ax=hx-PPL_GAP,ay=hy-PPL_GAP,out=[];if(ax<0||ay<0)return out;const dy=SP*0.866;
+    for(let j=-Math.floor(ay/dy);j<=Math.floor(ay/dy);j++){const off=(Math.abs(j)%2)*SP/2;for(let x=-Math.floor((ax+off)/SP)*SP+off;x<=ax+1e-9;x+=SP)if(Math.abs(x)<=ax+1e-9)out.push([x,j*dy]);}
+    return out;};
+  RM={pts,dmax,dmin:pts.length?Math.min(...pts.map(p=>p.dist)):0,subs,sub,I,hx,hy,H,fit:{sit:fit('sit'),stand:fit('stand')}};
 }
 function roomUI(){
-  const R=st.room, round=R.shape==='round';
-  $('#segRoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===R.shape));
-  $('#fRd').hidden=!round; $('#fRw').hidden=round; $('#fRl').hidden=round;
-  [['#rD','d'],['#rW','w'],['#rL','l'],['#rH','h']].forEach(([s,k])=>{if(document.activeElement!==$(s))$(s).value=R[k].toFixed(1);});
-  const P=RM.pts, cnt={}; P.forEach(p=>{const n=SURF[p.sf];cnt[n]=(cnt[n]||0)+1;});
+  const R=st.room, P=RM.pts;
+  [['#rW','w'],['#rL','l'],['#rH','h']].forEach(([s,k])=>{if(document.activeElement!==$(s))$(s).value=R[k].toFixed(1);});
+  $('#rSubs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===R.subs));
+  $('#rSide').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===R.side));
+  $('#rPpl').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===R.people));
+  $('#rView').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===R.view));
+  $('#rAim').setAttribute('aria-pressed',R.aim); $('#rWires').setAttribute('aria-pressed',R.wires);
+  const lay=$('#rLay'), opts=layoutOpts();
+  lay.innerHTML=(st.manual?'<option value="manual">'+DOMES[st.type].label+' · '+P.length+' speakers, manual</option>':'')+opts.map(([t,n])=>'<option value="'+t+'|'+n+'">'+DOMES[t].label+' dome · '+n+' speakers</option>').join('');
+  lay.value=st.manual?'manual':st.type+'|'+st.n;
+  $('#rHint').textContent=R.view==='out'?'Drag to rotate, scroll or pinch to zoom. Cables are in orange, brown and grey tones.':'You are standing at the sweet spot, '+EAR.toFixed(1)+' m above the floor. Drag to look around, scroll to change the field of view.';
+  const cnt={floor:0,wall:0,ceiling:0}; P.forEach(p=>{cnt[p.sf==='fl'?'floor':p.sf==='z+'?'ceiling':'wall']++;});
+  const wires=P.length+(RM.sub?1:0), total=P.reduce((a,p)=>a+p.cut,0)+(RM.sub?RM.sub.cut:0);
+  const mx=P.length?Math.max(...P.map(p=>p.delay)):0, mg=P.length?Math.min(...P.map(p=>p.gain)):0;
   $('#rStats').innerHTML=[
-    ['Room',round?'Ø '+f1(R.d)+' m':f1(R.w)+' × '+f1(R.l)+' m',f1(R.h)+' m high'],
-    ['Speakers',P.length,Object.keys(cnt).map(k=>cnt[k]+' '+k.toLowerCase()).join(', ')],
-    ['Distance',f1(RM.dmin,1)+'–'+f1(RM.dmax,1)+' m','listener to speaker'],
-    ['Delay',f1(P.length?Math.max(...P.map(p=>p.delay)):0,1)+' ms','most added to the nearest speaker'],
-    ['Gain',f1(P.length?Math.min(...P.map(p=>p.gain)):0,1)+' dB','most taken off the nearest speaker']
+    ['Room',(+R.w.toFixed(1))+'×'+(+R.l.toFixed(1))+' m',(+R.h.toFixed(1))+' m high, '+f1(R.w*R.l,0)+' m²'],
+    ['Speakers',P.length,cnt.floor+' floor, '+cnt.wall+' wall, '+cnt.ceiling+' ceiling'],
+    ['Subs',RM.subs.length||'–',RM.subs.length?'on the floor at the walls':''],
+    ['Channels',P.length+(RM.sub?1:0),'of '+MAXCH+', subs share 1'],
+    ['Wires',wires,f1(total,1)+' m cut in all'],
+    ['Distance',f1(RM.dmin,1)+'–'+f1(RM.dmax,1),'metres, listener to speaker'],
+    ['Delay',f1(mx,1)+' ms','most added to the nearest speaker'],
+    ['Gain',f1(Math.abs(mg)<0.05?0:mg,1)+' dB','most taken off the nearest speaker'],
+    ['Fit sitting',RM.fit.sit.length,'1.5 m from the walls'],
+    ['Fit standing',RM.fit.stand.length,'1.5 m from the walls']
   ].map(a=>'<div><span>'+a[0]+'</span><b>'+a[1]+'</b><small>'+a[2]+'</small></div>').join('');
-  $('#tRoom').innerHTML='<thead><tr><th>Ch</th><th>Surface</th><th>X m</th><th>Y m</th><th>Height m</th><th>Az °</th><th>El °</th><th>Distance m</th><th title="Delay to add so every speaker arrives together">Delay ms</th><th title="Gain so every speaker is equally loud at the listener">Gain dB</th></tr></thead><tbody>'+
-    P.map(p=>'<tr><td><i class="sw" style="background:rgb('+p.col.join(',')+')"></i>'+p.ch+'</td><td>'+SURF[p.sf]+'</td><td>'+f1(p.x,2)+'</td><td>'+f1(p.y,2)+'</td><td>'+f1(p.z,2)+'</td><td>'+f1(p.az)+'</td><td>'+f1(p.el)+'</td><td>'+f1(p.dist,2)+'</td><td>'+f1(p.delay,2)+'</td><td>'+f1(Math.abs(p.gain)<0.05?0:p.gain,1)+'</td></tr>').join('')+'</tbody>';
-  $('#rNote').textContent='The directions are the dome layout above ('+P.length+' speakers, seen from the listener '+EAR.toFixed(1)+' m above the floor), so the decoder layout stays the same. In a room the speakers are at different distances: add the delay and gain in the table so every speaker reaches the listener at the same time and level, or load the room JSON (it carries each distance) into the IEM AllRADecoder and use its distance compensation. Point each speaker at the listener. Speakers below ear level (the dome’s ground ring) land on the floor: stand them there, angled up at the listener.';
+  const z0=v=>f1(Math.abs(v)<0.05?0:v,1);
+  $('#tRoom').innerHTML='<thead><tr><th>Ch</th><th>Place</th><th>X m</th><th>Y m</th><th>Height m</th><th>Az °</th><th>El °</th><th>Distance m</th><th title="Delay to add so every speaker arrives together">Delay ms</th><th title="Gain so every speaker is equally loud at the listener">Gain dB</th><th>Wire m</th><th>Cut m</th></tr></thead><tbody>'+
+    P.map(p=>'<tr><td><i class="sw" style="background:rgb('+p.col.join(',')+')"></i>'+p.ch+'</td><td>'+p.name+'</td><td>'+f1(p.x,2)+'</td><td>'+f1(p.y,2)+'</td><td>'+f1(p.z,2)+'</td><td>'+f1(p.az)+'</td><td>'+f1(p.el)+'</td><td>'+f1(p.dist,2)+'</td><td>'+f1(p.delay,2)+'</td><td>'+z0(p.gain)+'</td><td>'+f1(p.wire,2)+'</td><td>'+f1(p.cut)+'</td></tr>').join('')+
+    (RM.sub?'<tr><td><i class="sw" style="background:'+RM.sub.color+'"></i>SUB ×'+RM.sub.n+'</td><td>Floor, at the walls</td><td colspan="8" style="text-align:left">'+RM.subs.map(s=>s.ch+' '+f1(s.x,2)+' / '+f1(s.y,2)).join(' · ')+'</td><td>'+f1(RM.sub.wire,2)+'</td><td>'+f1(RM.sub.cut)+'</td></tr>':'')+
+    '</tbody><tfoot><tr><td colspan="10">Total, '+wires+' wires</td><td>'+f1(P.reduce((a,p)=>a+p.wire,0)+(RM.sub?RM.sub.wire:0),1)+'</td><td>'+f1(total,1)+'</td></tr></tfoot>';
+  $('#rNote').textContent='Wires run from each speaker to the nearest wall, down the wall, then along the bottom of the walls to the interface at the '+['front','left','back','right'][R.side]+' wall, plus 10% slack; ceiling speakers go along the ceiling to the nearest wall first. All subs share one wire along the walls. Az and El are the real directions from the listener, so the floor speakers are lower than in the dome. The speakers are at different distances: add the delay and gain in the table, or load the room JSON (it carries each distance) into the IEM AllRADecoder. Point each speaker at the listener.';
 }
-function roomResize(){const r=rwrap.getBoundingClientRect();RW=Math.max(100,Math.round(r.width));RH=Math.max(80,Math.round(r.height));RD=Math.min(2,window.devicePixelRatio||1);rcv.width=Math.round(RW*RD);rcv.height=Math.round(RH*RD);roomDraw();}
+function roomResize(){const r=rwrap.getBoundingClientRect();if(r.width<10)return;RW=Math.max(100,Math.round(r.width));RH=Math.max(80,Math.round(r.height));RD=Math.min(2,window.devicePixelRatio||1);rcv.width=Math.round(RW*RD);rcv.height=Math.round(RH*RD);roomDraw();}
 function roomDraw(){
   if(!RM||!RW)return;
-  const R=st.room, round=R.shape==='round', ctx=rcx, W=RW, H=RH, hx=(round?R.d:R.l)/2, hy=(round?R.d:R.w)/2;
-  ctx.setTransform(RD,0,0,RD,0,0); ctx.lineCap='round';
-  const size=Math.max(2*hx,2*hy,R.h), D=size*2.3/R.zoom, cp=Math.cos(R.pitch), v=[cp*Math.cos(R.yaw),cp*Math.sin(R.yaw),Math.sin(R.pitch)];
-  const cam=[v[0]*D,v[1]*D,R.h/2+v[2]*D], f=[-v[0],-v[1],-v[2]]; let rt=[f[1],-f[0],0]; const rl=Math.hypot(rt[0],rt[1])||1; rt=[rt[0]/rl,rt[1]/rl,0];
-  const up=vcross(rt,f), focal=(W/2)/Math.tan(0.36);
-  const S=q=>{const d=vsub(q,cam),z=vdot(d,f);return [W/2+vdot(d,rt)*focal/z,H/2-vdot(d,up)*focal/z,z];};
-  let g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'rgb(9,9,20)'); g.addColorStop(1,'rgb(18,12,16)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  const line=(a,b,col,w)=>{const p=S(a),q=S(b);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();};
-  const outline=z=>round?[...Array(72).keys()].map(k=>{const a=k/72*2*Math.PI;return [Math.cos(a)*hx,Math.sin(a)*hy,z];}):[[hx,hy,z],[-hx,hy,z],[-hx,-hy,z],[hx,-hy,z]];
-  const poly=(pts,fill,stroke,w)=>{ctx.beginPath();pts.map(S).forEach((s,k)=>k?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w||1;ctx.stroke();}};
-  poly(outline(0),'rgba(255,255,255,.06)','rgba(205,216,255,.75)',1.4);
-  for(let x=-Math.floor(hx);x<=hx;x++){const y=round?Math.sqrt(Math.max(0,hx*hx-x*x)):hy;line([x,-y,0],[x,y,0],'rgba(255,255,255,.07)',1);}
-  for(let y=-Math.floor(hy);y<=hy;y++){const x=round?Math.sqrt(Math.max(0,hy*hy-y*y)):hx;line([-x,y,0],[x,y,0],'rgba(255,255,255,.07)',1);}
-  (round?[...Array(16).keys()].map(k=>{const a=k/16*2*Math.PI;return [Math.cos(a)*hx,Math.sin(a)*hy];}):[[hx,hy],[-hx,hy],[-hx,-hy],[hx,-hy]]).forEach(([x,y])=>line([x,y,0],[x,y,R.h],'rgba(205,216,255,.35)',1));
-  poly(outline(R.h),null,'rgba(205,216,255,.5)',1.2);
-  const L=[0,0,EAR]; line([0,0,0],L,'rgba(255,255,255,.8)',2);
+  const R=st.room, ctx=rcx, W=RW, Hc=RH, hx=RM.hx, hy=RM.hy, H=RM.H, out=R.view==='out', near=0.12;
+  ctx.setTransform(RD,0,0,RD,0,0); ctx.lineCap='round'; ctx.lineJoin='round';
+  let p,f,fov,D=0;
+  if(out){const size=Math.max(2*hx,2*hy,H);D=size*2.3/R.zoom;fov=0.72;const cp=Math.cos(R.pitch),v=[cp*Math.cos(R.yaw),cp*Math.sin(R.yaw),Math.sin(R.pitch)];p=[v[0]*D,v[1]*D,H/2+v[2]*D];f=[-v[0],-v[1],-v[2]];}
+  else{const cp=Math.cos(R.ipitch);f=[cp*Math.cos(R.iyaw),cp*Math.sin(R.iyaw),Math.sin(R.ipitch)];p=[0,0,EAR];fov=R.fov;}
+  let rt=[f[1],-f[0],0]; const rl=Math.hypot(rt[0],rt[1])||1; rt=[rt[0]/rl,rt[1]/rl,0];
+  const up=vcross(rt,f), focal=(W/2)/Math.tan(fov/2);
+  const toC=q=>{const d=vsub(q,p);return [vdot(d,rt),vdot(d,up),vdot(d,f)];}, scr=q=>[W/2+q[0]*focal/q[2],Hc/2-q[1]*focal/q[2]];
+  const clip=(a,b)=>{let qa=toC(a),qb=toC(b);if(qa[2]<near&&qb[2]<near)return null;
+    if(qa[2]<near){const t=(near-qa[2])/(qb[2]-qa[2]);qa=[qa[0]+(qb[0]-qa[0])*t,qa[1]+(qb[1]-qa[1])*t,near];}
+    else if(qb[2]<near){const t=(near-qb[2])/(qa[2]-qb[2]);qb=[qb[0]+(qa[0]-qb[0])*t,qb[1]+(qa[1]-qb[1])*t,near];}return [qa,qb];};
+  const line=(a,b,col,w)=>{const q=clip(a,b);if(!q)return;const s=scr(q[0]),e=scr(q[1]);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();};
+  const cpoly=pts=>{const Q=pts.map(toC),o=[];for(let k=0;k<Q.length;k++){const a=Q[k],b=Q[(k+1)%Q.length],ia=a[2]>=near,ib=b[2]>=near;if(ia)o.push(a);if(ia!==ib){const t=(near-a[2])/(b[2]-a[2]);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,near]);}}return o.map(scr);};
+  const fillPoly=(pts,fill,stroke,w)=>{const s=cpoly(pts);if(s.length<3)return;ctx.beginPath();s.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w||1;ctx.stroke();}};
+  // the dome view's dark venue with the blue wash
+  let gd=ctx.createLinearGradient(0,0,0,Hc); gd.addColorStop(0,'rgb(9,9,20)'); gd.addColorStop(1,'rgb(18,12,16)'); ctx.fillStyle=gd; ctx.fillRect(0,0,W,Hc);
+  gd=ctx.createLinearGradient(0,0,W,0); gd.addColorStop(0,rg(pal(0)[0],.32)); gd.addColorStop(1,rg(pal(W)[0],.32)); ctx.fillStyle=gd; ctx.fillRect(0,0,W,Hc);
+  gd=ctx.createRadialGradient(W/2,Hc*.58,Hc*.08,W/2,Hc*.58,W*.62); gd.addColorStop(0,'rgba(0,0,0,0)'); gd.addColorStop(1,'rgba(0,0,0,.55)'); ctx.fillStyle=gd; ctx.fillRect(0,0,W,Hc);
+  const C4=[[hx,-hy],[hx,hy],[-hx,hy],[-hx,-hy]], edge=colAt(.85,W/2,.8), soft=colAt(.8,W/2,.35);
+  fillPoly(C4.map(c=>[c[0],c[1],0]),'rgba(255,255,255,.06)',edge,1.4);
+  ctx.lineCap='butt'; for(let x=-Math.floor(hx);x<=hx;x++)line([x,-hy,0],[x,hy,0],'rgba(255,255,255,.06)',1); for(let y=-Math.floor(hy);y<=hy;y++)line([-hx,y,0],[hx,y,0],'rgba(255,255,255,.06)',1); ctx.lineCap='round';
+  C4.forEach((c,k)=>{const d=C4[(k+1)%4];line([c[0],c[1],H],[d[0],d[1],H],soft,1.2);line([c[0],c[1],0],[c[0],c[1],H],soft,1.2);});
+  if(!out)C4.forEach((c,k)=>{const d=C4[(k+1)%4];fillPoly([[c[0],c[1],0],[d[0],d[1],0],[d[0],d[1],H],[c[0],c[1],H]],'rgba(255,255,255,.025)',null);});
   line([0,0,0.01],[Math.min(hx,hy)*0.35,0,0.01],'rgba(255,255,255,.6)',2);
-  const P=RM.pts.map(p=>({p,s:S([p.x,p.y,p.z])})).sort((a,b)=>b.s[2]-a.s[2]);
-  P.forEach(({p})=>line(L,[p.x,p.y,p.z],'rgba(255,255,255,.22)',1));
-  ctx.font='16px "IBM Plex Mono", ui-monospace, monospace';
+  // wires, in the dome view's cable tones
+  if(R.wires)RM.pts.concat(RM.sub?[RM.sub]:[]).forEach((w,k)=>{const off=(k-RM.pts.length/2)*0.012;for(let j=0;j<w.path.length-1;j++){const a=w.path[j],b=w.path[j+1];line([a[0]+off,a[1]+off,a[2]],[b[0]+off,b[1]+off,b[2]],'rgba(0,0,0,.5)',3.4);line([a[0]+off,a[1]+off,a[2]],[b[0]+off,b[1]+off,b[2]],w.color,1.8);}});
+  if(R.aim&&out)RM.pts.forEach(q=>line([0,0,EAR],[q.x,q.y,q.z],'rgba(255,255,255,.38)',1));
+  // things with depth, far first
+  const items=[];
+  if(R.people!=='off'){const PP=PEOPLE[R.people],stand=R.people==='stand';RM.fit[R.people].forEach(([x,y])=>{if(!out&&Math.hypot(x,y)<0.45)return;const q=toC([x,y,PP.h]);items.push({z:q[2],k:'ppl',x,y,PP,stand});});}
+  RM.subs.forEach(sb=>{const q=toC([sb.x,sb.y,SUBH/2]);items.push({z:q[2],k:'sub',sb});});
+  RM.pts.forEach(q=>{const c=toC([q.x,q.y,q.z]);if(c[2]>near)items.push({z:c[2],k:'spk',q,c});});
+  {const c=toC(RM.I);if(c[2]>near)items.push({z:c[2],k:'if',c});}
+  items.sort((a,b)=>b.z-a.z);
+  ctx.font='19px "IBM Plex Mono", ui-monospace, monospace'; ctx.textBaseline='alphabetic';
   const label=(t,x,y)=>{ctx.lineWidth=4;ctx.strokeStyle='rgba(8,8,18,.9)';ctx.strokeText(t,x,y);ctx.fillStyle='#f4f4f0';ctx.fillText(t,x,y);};
-  P.forEach(({p,s})=>{const r=Math.max(4,0.13*focal/s[2]);ctx.beginPath();ctx.arc(s[0],s[1],r,0,6.2832);ctx.fillStyle='rgb('+p.col.join(',')+')';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.4;ctx.stroke();label(String(p.ch),s[0]+r+3,s[1]-r*.4);});
-  const sl=S(L); ctx.beginPath();ctx.arc(sl[0],sl[1],Math.max(3,0.12*focal/sl[2]),0,6.2832);ctx.fillStyle='#fff';ctx.fill();
-  const fr=S([Math.min(hx,hy)*0.35,0,0.01]); label('FRONT',fr[0]+6,fr[1]+6);
-  label((round?'ROOM Ø'+R.d.toFixed(1):'ROOM '+R.w.toFixed(1)+' × '+R.l.toFixed(1))+' × '+R.h.toFixed(1)+' M  '+RM.pts.length+' SPK',10,H-12);
+  const labels=[];
+  for(const it of items){
+    if(it.k==='ppl'){const {x,y,PP,stand}=it,wd=d=>{const q=toC([x,y,d]);return q[2]>near?Math.max(1.4,0.32*focal/q[2]):0;};
+      if(stand)line([x,y,0],[x,y,PP.seat],shade(PEOPLE_COL,.55,.95),Math.max(1.4,0.18*focal/Math.max(it.z,near)));
+      line([x,y,PP.seat],[x,y,PP.h-0.26],shade(PEOPLE_COL,.9,.95),wd(PP.h/2));
+      const q=toC([x,y,PP.h-0.11]);if(q[2]>near){const s=scr(q);ctx.beginPath();ctx.arc(s[0],s[1],Math.max(1.8,0.11*focal/q[2]),0,6.2832);ctx.fillStyle=shade(PEOPLE_COL,1.15);ctx.fill();}}
+    else if(it.k==='sub'){const sb=it.sb,hw=SUBD/2,ht=SUBW/2,cs=(a,b,c)=>[sb.x+a,sb.y+b,c];
+      const fc=[[[hw,-ht,0],[hw,ht,0],[hw,ht,SUBH],[hw,-ht,SUBH]],[[-hw,-ht,0],[-hw,ht,0],[-hw,ht,SUBH],[-hw,-ht,SUBH]],[[-hw,ht,0],[hw,ht,0],[hw,ht,SUBH],[-hw,ht,SUBH]],[[-hw,-ht,0],[hw,-ht,0],[hw,-ht,SUBH],[-hw,-ht,SUBH]],[[-hw,-ht,SUBH],[hw,-ht,SUBH],[hw,ht,SUBH],[-hw,ht,SUBH]]];
+      const tn=[.46,.46,.38,.38,.62];
+      fc.map((F,j)=>({F:F.map(v=>cs(...v)),j})).map(o=>({...o,z:toC(o.F.reduce((a,v)=>[a[0]+v[0]/4,a[1]+v[1]/4,a[2]+v[2]/4],[0,0,0]))[2]})).sort((a,b)=>b.z-a.z).forEach(o=>fillPoly(o.F,colAt(tn[o.j],W/2),'rgba(255,255,255,.3)',1));
+      const q=toC([sb.x,sb.y,SUBH+0.12]);if(q[2]>near){const s=scr(q);labels.push([sb.ch,s[0]-8,s[1]]);}}
+    else if(it.k==='spk'){const s=scr(it.c),r=Math.max(3,0.13*focal/it.c[2]);ctx.beginPath();ctx.arc(s[0],s[1],r,0,6.2832);ctx.fillStyle=colRC(it.q.col,.5);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.5;ctx.stroke();labels.push([String(it.q.ch),s[0]+r+3,s[1]-r*.4]);}
+    else if(it.k==='if'){const s=scr(it.c),k=focal/it.c[2],w=Math.max(8,0.5*k),h=Math.max(5,0.3*k);ctx.fillStyle='rgba(8,8,18,.9)';ctx.fillRect(s[0]-w/2,s[1]-h/2,w,h);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.2;ctx.strokeRect(s[0]-w/2,s[1]-h/2,w,h);labels.push(['INTERFACE',s[0]-36,s[1]-14]);}
+  }
+  if(out){const q=toC([0,0,EAR]);if(q[2]>near){line([0,0,0],[0,0,EAR],colAt(.95,W/2),Math.max(1.4,0.035*focal/q[2]));const s=scr(q);ctx.beginPath();ctx.arc(s[0],s[1],Math.max(2.5,0.12*focal/q[2]),0,6.2832);ctx.fillStyle=colAt(.95,s[0]);ctx.fill();}}
+  labels.forEach(l=>{if(l[1]>-40&&l[2]>0&&l[1]<W&&l[2]<Hc)label(l[0],l[1],l[2]);});
+  {const q=toC([Math.min(hx,hy)*0.35,0,0.01]);if(q[2]>near){const s=scr(q);label('FRONT',s[0]+6,s[1]+6);}}
+  ctx.font='17px "IBM Plex Mono", ui-monospace, monospace';
+  label('ROOM '+R.w.toFixed(1)+' × '+R.l.toFixed(1)+' × '+R.h.toFixed(1)+' M  '+RM.pts.length+' SPK'+(RM.subs.length?' '+RM.subs.length+' SUB':''),10,Hc-12);
 }
 function roomAll(){roomBuild();roomUI();roomDraw();}
-$('#segRoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.room.shape=b.dataset.v;roomAll();});
-[['#rD','d',2,200],['#rW','w',2,200],['#rL','l',2,200],['#rH','h',2,100]].forEach(([s,k,lo,hi])=>{
-  $(s).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=lo&&v<=hi){st.room[k]=v;if(k==='h'&&v<EAR+0.3)return;roomAll();}});
-  $(s).addEventListener('change',e=>{const v=parseFloat(e.target.value);st.room[k]=clamp(isFinite(v)?v:st.room[k],k==='h'?EAR+0.3:lo,hi);roomAll();});
+const DOME_SECS=[$('section.ctl'),$('section.stage'),$('#stats').closest('section'),$('#loud').closest('section'),$('section.cols')];
+function showPage(){
+  const room=st.page==='room'; DOME_SECS.forEach(s=>{if(s)s.hidden=room;}); $('#roomPage').hidden=!room;
+  $('#segPage').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.page));
+  if(room){roomAll();roomResize();}else resize();
+}
+$('#segPage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.page=b.dataset.v;showPage();});
+$('#rLay').addEventListener('change',e=>{const v=e.target.value;if(v==='manual')return;const [t,n]=v.split('|');st.manual=false;st.type=t;st.n=+n;st.solo=null;{const r=DRANGE[t];st.dia=clamp(st.dia,r[0],r[1]);}update();});
+[['#rSubs','subs',Number],['#rSide','side',Number],['#rPpl','people',String],['#rView','view',String]].forEach(([s,k,cv])=>$(s).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.room[k]=cv(b.dataset.v);roomAll();}));
+$('#rAim').onclick=()=>{st.room.aim=!st.room.aim;roomAll();};
+$('#rWires').onclick=()=>{st.room.wires=!st.room.wires;roomAll();};
+$('#rFull').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():rwrap.requestFullscreen()).catch(()=>{});}catch(_){}};
+document.addEventListener('fullscreenchange',()=>setTimeout(roomResize,60));
+[['#rW','w',3,200],['#rL','l',3,200],['#rH','h',2,100]].forEach(([s,k,lo,hi])=>{
+  $(s).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=lo&&v<=hi){st.room[k]=v;roomAll();}});
+  $(s).addEventListener('change',e=>{const v=parseFloat(e.target.value);st.room[k]=clamp(isFinite(v)?v:st.room[k],lo,hi);roomAll();});
 });
 {const ptr=new Map();let pinch=0;
+ const zoom=k=>{if(st.room.view==='out')st.room.zoom=clamp(st.room.zoom*k,.5,4);else st.room.fov=clamp(st.room.fov/k,.9,2.3);roomDraw();};
  rwrap.addEventListener('pointerdown',e=>{rwrap.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size===2){const a=[...ptr.values()];pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}});
  rwrap.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-   if(ptr.size===2){const a=[...ptr.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch>0)st.room.zoom=clamp(st.room.zoom*d/pinch,.5,4);pinch=d;roomDraw();return;}
-   st.room.yaw-=dx*0.008;st.room.pitch=clamp(st.room.pitch+dy*0.008,-0.1,1.5);roomDraw();});
+   if(ptr.size===2){const a=[...ptr.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch>0)zoom(d/pinch);pinch=d;return;}
+   if(st.room.view==='out'){st.room.yaw-=dx*0.008;st.room.pitch=clamp(st.room.pitch+dy*0.008,-0.1,1.5);}else{st.room.iyaw-=dx*0.006;st.room.ipitch=clamp(st.room.ipitch+dy*0.006,-1.45,1.45);}roomDraw();});
  const end=e=>ptr.delete(e.pointerId); rwrap.addEventListener('pointerup',end); rwrap.addEventListener('pointercancel',end);
- rwrap.addEventListener('wheel',e=>{e.preventDefault();st.room.zoom=clamp(st.room.zoom*Math.exp(-e.deltaY*0.0012),.5,4);roomDraw();},{passive:false});
+ rwrap.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*0.0012));},{passive:false});
  if(window.ResizeObserver)new ResizeObserver(()=>{const r=rwrap.getBoundingClientRect();if(Math.round(r.width)!==RW||Math.round(r.height)!==RH)roomResize();}).observe(rwrap);
 }
 function roomJSON(){
-  const R=st.room, nm=R.shape==='round'?'round room '+R.d.toFixed(1)+' m':'room '+R.w.toFixed(1)+' x '+R.l.toFixed(1)+' m', title='DDA Speaker Kit layout in a '+nm+', '+R.h.toFixed(1)+' m high, '+RM.pts.length+' speakers';
+  const R=st.room, title='DDA Speaker Kit layout in a room '+R.w.toFixed(1)+' x '+R.l.toFixed(1)+' m, '+R.h.toFixed(1)+' m high, '+RM.pts.length+' speakers';
   const ls=RM.pts.map(p=>({Azimuth:Math.round(p.az*100)/100,Elevation:Math.round(p.el*100)/100,Radius:Math.round(p.dist*1000)/1000,IsImaginary:false,Channel:p.ch,Gain:1.0}));
   ls.push({Azimuth:0.0,Elevation:-90.0,Radius:1.0,IsImaginary:true,Channel:RM.pts.length+1,Gain:0.0});
-  return {file:'DDA_room_'+(R.shape==='round'?'D'+R.d.toFixed(1):R.w.toFixed(1)+'x'+R.l.toFixed(1))+'x'+R.h.toFixed(1)+'m_'+RM.pts.length+'spk.json',
-    text:JSON.stringify({Name:title,Description:'Speaker directions from the listener '+EAR.toFixed(1)+' m above the floor; front is azimuth 0, left is positive. Radius is the distance to each speaker on the walls and ceiling. One imaginary loudspeaker straight down.',LoudspeakerLayout:{Name:title,Loudspeakers:ls}},null,2)};
+  return {file:'DDA_room_'+R.w.toFixed(1)+'x'+R.l.toFixed(1)+'x'+R.h.toFixed(1)+'m_'+RM.pts.length+'spk.json',
+    text:JSON.stringify({Name:title,Description:'Real speaker directions in the room, seen from the listener '+EAR.toFixed(1)+' m above the floor; front is azimuth 0, left is positive. Radius is the distance to each speaker. Subwoofer channel left out. One imaginary loudspeaker straight down.',LoudspeakerLayout:{Name:title,Loudspeakers:ls}},null,2)};
 }
 $('#rDl').onclick=()=>saveFile(roomJSON(),'JSON','#rStat');
 $('#rCpy').onclick=()=>{
-  const t=['channel,surface,x_m,y_m,height_m,azimuth_deg,elevation_deg,distance_m,delay_ms,gain_db'].concat(RM.pts.map(p=>[p.ch,SURF[p.sf],f1(p.x,3),f1(p.y,3),f1(p.z,3),f1(p.az,2),f1(p.el,2),f1(p.dist,3),f1(p.delay,2),f1(p.gain,2)].join(','))).join('\n'), ta=$('#csv'); ta.value=t;
+  const t=['channel,place,x_m,y_m,height_m,azimuth_deg,elevation_deg,distance_m,delay_ms,gain_db,wire_m,cut_m'].concat(RM.pts.map(p=>[p.ch,p.name,f1(p.x,3),f1(p.y,3),f1(p.z,3),f1(p.az,2),f1(p.el,2),f1(p.dist,3),f1(p.delay,2),f1(p.gain,2),f1(p.wire,2),f1(p.cut)].join(',')),RM.sub?[['SUB x'+RM.sub.n,'floor at the walls','','','','','','','','',f1(RM.sub.wire,2),f1(RM.sub.cut)].join(',')]:[],RM.subs.map(s=>[s.ch,'sub cabinet',f1(s.x,3),f1(s.y,3),'0','','','','','','',''].join(','))).join('\n'), ta=$('#csv'); ta.value=t;
   try{navigator.clipboard.writeText(t).then(()=>{$('#rStat').textContent='Copied';setTimeout(()=>$('#rStat').textContent='',1500);ta.hidden=true;}).catch(()=>{ta.hidden=false;ta.select();});}catch(_){ta.hidden=false;ta.select();}
 };
+if(/room/.test(location.hash))st.page='room';
 function update(){ build(); ui(); draw(); roomAll(); }
 const footSync=()=>{$('#foot').hidden=$('#tFoot').textContent.trim()!=='';};
 
@@ -1167,7 +1284,7 @@ function zoomBy(k){ if(st.view==='out')st.zoom=clamp(st.zoom*k,.6,4); else st.fo
 wrap.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*0.0012));},{passive:false});
 window.addEventListener('resize',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>{const r=wrap.getBoundingClientRect();if(Math.round(r.width)!==CW||Math.round(r.height)!==CH)resize();}).observe(wrap);
-build(); ui(); resize(); footSync(); roomAll(); roomResize();
+build(); ui(); resize(); footSync(); roomAll(); showPage();
 if(document.fonts&&document.fonts.load){document.fonts.load('17px "IBM Plex Mono"').then(()=>{draw();roomDraw();}).catch(()=>{});}
 window.__dda={st,get M(){return M;},update,draw};
 {
