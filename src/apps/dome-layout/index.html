@@ -129,7 +129,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--wash)}tr.sel td{backg
 <section class="stage">
   <div class="ctl" style="border-top:0;padding-top:0;margin-bottom:12px;align-items:flex-start">
     <div class="f"><span>Show</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="tg" id="tgAim">Aim to sweet spot lines</button><button type="button" class="tg" id="tgNum">Hub numbers</button><button type="button" class="tg" id="tgWire">Wires</button><select id="solo" aria-label="Show one wire"></select></div></div>
-    <div class="f"><span>Dome view</span><div class="g" style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="tabs" aria-label="Dome view"><button type="button" class="tab" data-v="out">Outside</button><button type="button" class="tab" data-v="in">Inside</button></div><button type="button" class="tg" id="tgFull">Full screen</button></div></div>
+    <div class="f"><span>Dome view</span><div class="g" style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="tabs" aria-label="Dome view"><button type="button" class="tab" data-v="out">Outside</button><button type="button" class="tab" data-v="in">Inside</button></div><button type="button" class="tg" id="tgFull">Full screen</button><button type="button" class="tg" id="tgStep">Render 3D STEP file</button><span class="tstat" id="stepStat" aria-live="polite"></span></div></div>
   </div>
   <div class="frame"><div id="wrap"><canvas id="cv"></canvas></div></div>
   <p class="hint" id="hint"></p>
@@ -940,14 +940,89 @@ function layoutJSON(){
     text:JSON.stringify({Name:title,Description:'Speaker directions seen from the listener '+EAR.toFixed(1)+' m above the floor; front is azimuth 0, left is positive. Subwoofer channel left out. One imaginary loudspeaker straight down (azimuth 0, elevation -90).',
       LoudspeakerLayout:{Name:title,Loudspeakers:ls}},null,2)};
 }
-$('#dlj').onclick=async()=>{
-  const j=layoutJSON(), s=t=>{$('#dlStat').textContent=t;};
+function stepFile(){ // the dome as a 3D STEP model (AP214, faceted solids, millimetres, floor at z = 0)
+  const L=[]; let id=0;
+  const E=s=>{id++;L.push('#'+id+'='+s+';');return '#'+id;};
+  const n3=x=>(Math.abs(x)<5e-4?0:x).toFixed(3), n6=x=>(Math.abs(x)<5e-7?0:x).toFixed(6);
+  const nrm=v=>{const l=vlen(v)||1;return [v[0]/l,v[1]/l,v[2]/l];};
+  const dirE=v=>E("DIRECTION('',("+v.map(n6).join(',')+'))');
+  const ptE=p=>E("CARTESIAN_POINT('',("+p.map(n3).join(',')+'))');
+  const MM=p=>[p[0]*1000,p[1]*1000,(p[2]-M.zmin)*1000];
+  const styles={}, items=[], styled=[];
+  const style=c=>{const k=c.join(','); if(styles[k])return styles[k];
+    const col=E("COLOUR_RGB('',"+c.map(v=>(v/255).toFixed(3)).join(',')+')'), fa=E("FILL_AREA_STYLE('',(" + E("FILL_AREA_STYLE_COLOUR(''," + col + ')') + '))');
+    return styles[k]=E('PRESENTATION_STYLE_ASSIGNMENT((' + E('SURFACE_STYLE_USAGE(.BOTH.,' + E("SURFACE_SIDE_STYLE('',(" + E('SURFACE_STYLE_FILL_AREA(' + fa + ')') + '))') + ')') + '))');};
+  const solid=(name,V,F,col)=>{ // V in mm; each face lists its corners counter-clockwise seen from outside
+    const pts=V.map(ptE);
+    const faces=F.map(f=>{
+      let nx=0,ny=0,nz=0; f.forEach((a,k)=>{const p=V[a],q=V[f[(k+1)%f.length]];nx+=(p[1]-q[1])*(p[2]+q[2]);ny+=(p[2]-q[2])*(p[0]+q[0]);nz+=(p[0]-q[0])*(p[1]+q[1]);});
+      const n=nrm([nx,ny,nz]), x=nrm(vsub(V[f[1]],V[f[0]]));
+      const pl=E("PLANE('',"+E("AXIS2_PLACEMENT_3D(''," + ptE(V[f[0]]) + ',' + dirE(n) + ',' + dirE(x) + ')') + ')');
+      const lp=E("POLY_LOOP('',(" + f.map(a=>pts[a]).join(',') + '))');
+      return E("FACE_SURFACE('',(" + E("FACE_OUTER_BOUND(''," + lp + ',.T.)') + '),' + pl + ',.T.)');
+    });
+    const br=E("FACETED_BREP('"+name+"',"+E("CLOSED_SHELL('',(" + faces.join(',') + '))')+')');
+    items.push(br); styled.push(E("STYLED_ITEM('color',(" + style(col) + '),' + br + ')'));
+  };
+  const prism=(name,a,b,prof0,prof1,e1,e2,col)=>{ // a profile (counter-clockwise about a→b) swept from point a to point b, all in metres
+    const n=prof0.length, V=[], F=[];
+    [[a,prof0],[b,prof1]].forEach(([c,pr])=>pr.forEach(([x,y])=>V.push(MM([c[0]+e1[0]*x+e2[0]*y,c[1]+e1[1]*x+e2[1]*y,c[2]+e1[2]*x+e2[2]*y]))));
+    F.push([...Array(n).keys()].reverse()); F.push([...Array(n).keys()].map(k=>n+k));
+    for(let k=0;k<n;k++){const k1=(k+1)%n;F.push([k,k1,n+k1,n+k]);}
+    solid(name,V,F,col);
+  };
+  const basis=ax=>{let e1=vcross(ax,Math.abs(ax[2])<0.9?[0,0,1]:[1,0,0]);e1=nrm(e1);return [e1,vcross(ax,e1)];};
+  const circ=(r,n)=>[...Array(n).keys()].map(k=>[r*Math.cos(k*2*Math.PI/n),r*Math.sin(k*2*Math.PI/n)]);
+  const tube=(name,a,b,r0,r1,n,col)=>{const ax=nrm(vsub(b,a)),[e1,e2]=basis(ax);prism(name,a,b,circ(r0,n),circ(r1,n),e1,e2,col);};
+  const at=(p,ax,t)=>[p[0]+ax[0]*t,p[1]+ax[1]*t,p[2]+ax[2]*t];
+  const selSet=new Set(M.sel), chOf={}; M.rows.forEach(r=>chOf[r.i]=r.ch);
+  // struts: Ø50 mm pipes from hub rim to hub rim, one colour per length
+  M.dome.edges.forEach(([a,b],ei)=>{
+    const pa=M.pos[a],pb=M.pos[b],d=nrm(vsub(pb,pa)),c=M.dome.cls[ei];
+    tube('Strut '+'ABCDEF'[c]+' H'+(a+1)+'-H'+(b+1),at(pa,d,HUB_OUT/2),at(pb,d,-HUB_OUT/2),STRUT_D/2,STRUT_D/2,12,CLS_COL[c%CLS_COL.length]);
+  });
+  // hubs: driver facing the dome centre, rear housing outward
+  M.pos.forEach((p,i)=>{
+    const ax=[-M.dome.u[i][0],-M.dome.u[i][1],-M.dome.u[i][2]];
+    if(selSet.has(i)){
+      const col=M.ringCol(i), nm='Speaker hub H'+(i+1)+' CH'+chOf[i];
+      tube(nm+' housing',at(p,ax,-0.17),at(p,ax,-0.012),0.045,0.1,24,col);
+      tube(nm+' front',at(p,ax,-0.012),at(p,ax,0.036),0.108,0.108,24,col);
+    } else tube('Hub H'+(i+1),at(p,ax,-0.03),at(p,ax,0.03),HUB_OUT/2,HUB_OUT/2,24,[200,200,196]);
+  });
+  // subs: floor cabinets outside the dome, woofer side facing the dome
+  M.subs.forEach(sb=>{
+    const ur=[Math.cos(sb.phi),Math.sin(sb.phi),0], ut=[-Math.sin(sb.phi),Math.cos(sb.phi),0], hw=SUBD/2, ht=SUBW/2;
+    prism('Sub '+sb.ch,[sb.C[0],sb.C[1],M.zmin],[sb.C[0],sb.C[1],M.zmin+SUBH],[[-hw,-ht],[hw,-ht],[hw,ht],[-hw,ht]],[[-hw,-ht],[hw,-ht],[hw,ht],[-hw,ht]],ur,ut,[46,46,50]);
+  });
+  // units, product and colours
+  const lu=E('(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.))'), au=E('(NAMED_UNIT(*)PLANE_ANGLE_UNIT()SI_UNIT($,.RADIAN.))'), su=E('(NAMED_UNIT(*)SI_UNIT($,.STERADIAN.)SOLID_ANGLE_UNIT())');
+  const unc=E("UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-03),"+lu+",'distance_accuracy_value','confusion accuracy')");
+  const ctx=E('(GEOMETRIC_REPRESENTATION_CONTEXT(3)GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT(('+unc+'))GLOBAL_UNIT_ASSIGNED_CONTEXT(('+lu+','+au+','+su+"))REPRESENTATION_CONTEXT('Context #1','3D Context with UNIT and UNCERTAINTY'))");
+  const org=E("AXIS2_PLACEMENT_3D(''," + ptE([0,0,M.zmin]) + ',' + dirE([0,0,1]) + ',' + dirE([1,0,0]) + ')');
+  const name=({'2v':'2v','3v38':'3v 3/8','3v58':'3v 5/8'})[st.type], title='DDA Speaker Kit '+name+' dome '+st.dia.toFixed(1)+' m, '+M.rows.length+' speakers';
+  const sr=E("FACETED_BREP_SHAPE_REPRESENTATION('"+title+"',("+[org].concat(items).join(',')+'),'+ctx+')');
+  const ac=E("APPLICATION_CONTEXT('core data for automotive mechanical design processes')");
+  E("APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,"+ac+')');
+  const prod=E("PRODUCT('DDA_dome','"+title+"','',("+E("PRODUCT_CONTEXT(''," + ac + ",'mechanical')")+'))');
+  const pd=E("PRODUCT_DEFINITION('design',''," + E("PRODUCT_DEFINITION_FORMATION(''," + "'',"+prod+')') + ',' + E("PRODUCT_DEFINITION_CONTEXT('part definition'," + ac + ",'design')") + ')');
+  E("PRODUCT_RELATED_PRODUCT_CATEGORY('part',$,("+prod+'))');
+  E('SHAPE_DEFINITION_REPRESENTATION(' + E("PRODUCT_DEFINITION_SHAPE('','',"+pd+')') + ',' + sr + ')');
+  E("MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',("+styled.join(',')+'),'+ctx+')');
+  const file='DDA_'+st.type+'_'+st.dia.toFixed(1)+'m_'+M.rows.length+'spk'+(M.subs.length?'_'+M.subs.length+'sub':'')+(st.manual?'_manual':'')+'.step';
+  const head=['ISO-10303-21;','HEADER;',"FILE_DESCRIPTION(('"+title+"'),'2;1');","FILE_NAME('"+file+"','"+new Date().toISOString().slice(0,19)+"',(''),(''),'DDA Dome Layout','DDA Dome Layout','');","FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));",'ENDSEC;','DATA;'];
+  return {file,text:head.concat(L,['ENDSEC;','END-ISO-10303-21;']).join('\n')+'\n',done:'STEP file saved: '+items.length+' solids, millimetres, floor at 0.'};
+}
+async function saveFile(j,what,stat){
+  const s=t=>{$(stat||'#dlStat').textContent=t;};
   let dl=null;try{dl=await claude.use('downloads');}catch(_){}
   if(!dl){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j.text],{type:'application/json'}));a.download=j.file;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);s('');return;}catch(_){}}
-  if(dl){try{await dl.save({filename:j.file,data:j.text});s('');return;}catch(e){s('Download not completed.');return;}}
+  if(dl){try{await dl.save({filename:j.file,data:j.text});s(j.done||'');return;}catch(e){s('Download not completed.');return;}}
   const ta=$('#csv');ta.value=j.text;
-  try{await navigator.clipboard.writeText(j.text);s('Download not available here; JSON copied instead.');ta.hidden=true;}catch(_){ta.hidden=false;ta.select();s('Download not available here; copy the JSON from the box.');}
-};
+  try{await navigator.clipboard.writeText(j.text);s('Download not available here; '+what+' copied instead.');ta.hidden=true;}catch(_){ta.hidden=false;ta.select();s('Download not available here; copy the '+what+' from the box.');}
+}
+$('#dlj').onclick=()=>saveFile(layoutJSON(),'JSON');
+$('#tgStep').onclick=()=>{$('#stepStat').textContent='Building the STEP file…';setTimeout(()=>saveFile(stepFile(),'STEP text','#stepStat'),30);};
 $('#drv').innerHTML=DRIVERS.map((d,i)=>'<option value="'+i+'">'+d.n+(d.s?' · '+d.s+' dB, '+d.w+' W':'')+'</option>').join('');
 $('#drv').addEventListener('change',e=>{st.drv=+e.target.value;const d=DRIVERS[st.drv];if(d.s){st.sens=d.s;st.watt=d.w;}ui();});
 $('#sens').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=70&&v<=110){st.sens=v;st.drv=DRIVERS.length-1;ui();}});
