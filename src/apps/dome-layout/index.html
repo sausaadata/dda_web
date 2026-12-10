@@ -183,7 +183,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--wash)}tr.sel td{backg
 </section>
 
 <section id="pipeSec"><h2>Strut pipes</h2>
-  <p class="note" style="margin-bottom:10px">Plastic pipes, Ø50 mm, for the struts of this dome: how many stock pipes to buy and what the struts weigh. Counts use the hub centre to hub centre length plus 3 mm per cut, so they are on the safe side.</p>
+  <p class="note" style="margin-bottom:10px">Plastic pipes, Ø50 mm, for the struts of this dome: how many stock pipes to buy and what the struts weigh. Each pipe is the hub centre to hub centre length less the part inside the hub at each end, plus 3 mm per cut.</p>
+  <div class="ctl" style="border-top:0;padding-top:0;margin-bottom:12px"><div class="f"><label for="pOff">Hub centre to pipe end, mm</label><div class="num"><input id="pOff" type="number" min="0" max="300" step="5" inputmode="numeric" style="width:5em;border-inline:1px solid var(--ink)"></div></div></div>
+  <div class="stats" id="pStats" style="margin-bottom:12px"></div>
   <div class="tw"><table id="tPipe"></table></div>
   <p class="note" id="pipeNote" style="margin-top:8px"></p>
 </section>
@@ -1142,16 +1144,24 @@ const PIPES=[
   {n:'PVC-U pressure pipe',d:'50 × 2.4 mm',stock:5,kgm:0.50,stiff:3,cold:'brittle below 0 °C',sun:'medium, paint it',use:'warm season, stiffest'},
   {n:'EVOEL SM, PVC, N750',d:'50 × 2 mm',stock:3,kgm:0.42,stiff:2.5,cold:'brittle below 0 °C',sun:'medium, paint it',use:'warm season, lighter'},
   {n:'EVOEL SM-0H, PP, N750',d:'50 × 2 mm',stock:3,kgm:0.27,stiff:1,cold:'fair',sun:'poor',use:'indoors and summer'},
-  {n:'Pipelife PP-HT sewer pipe',d:'50 × 1.8 mm',stock:2,kgm:0.25,stiff:0.9,cold:'cracks in hard frost',sun:'poor',use:'indoors'},
+  {n:'Pipelife PP-HT sewer pipe, grey, with socket',d:'50 × 1.8 mm',stock:2,kgm:0.25,stiff:0.9,cold:'cracks in hard frost',sun:'poor',use:'indoors'},
+  {n:'Magnaplast HTplus PP',d:'50 × 1.8 mm',stock:3,kgm:0.27,stiff:0.9,cold:'cracks in hard frost',sun:'poor',use:'indoors, 3 m'},
   {n:'Wavin WAFIX PP, white',d:'50 × 1.8 mm',stock:2,kgm:0.33,stiff:0.9,cold:'cracks in hard frost',sun:'poor',use:'indoors'},
   {n:'Pipelife Master 3+ PP, sound-damping',d:'50 × 1.8 mm',stock:2,kgm:null,stiff:null,cold:'fair',sun:'poor',use:'indoors, quiet'},
   {n:'ASTO+ sound-damping pipe',d:'DN 50',stock:3,kgm:null,stiff:null,cold:'fair',sun:'poor',use:'indoors, quiet, heavy'}];
+if(st.poff==null)st.poff=100;
 function pipeUI(){
-  const pieces=[]; M.classes.forEach(k=>{for(let i=0;i<k.count;i++)pieces.push(k.len+3);});
-  const tot=pieces.reduce((a,b)=>a+b,0)/1000, longest=Math.max(...M.classes.map(k=>k.len))/1000, L='style="text-align:left"';
+  const off=st.poff, pieces=[]; M.classes.forEach(k=>{for(let i=0;i<k.count;i++)pieces.push(k.len-2*off+3);});
+  if(document.activeElement!==$('#pOff'))$('#pOff').value=off;
+  const fmax=Math.max(...M.dome.facs), maxD=m=>2*((m*1000-3+2*off)/1000)/fmax, R=DRANGE[st.type];
+  const cuts=M.classes.map(k=>({...k,cut:k.len-2*off}));
+  $('#pStats').innerHTML=cuts.map(k=>'<div><span>Strut '+k.label+' ×'+k.count+'</span><b>'+f1(k.cut/1000,3)+' m</b><small>pipe length; hub to hub '+f1(k.len/1000,3)+' m</small></div>').join('')+
+    [2,3,4,5].map(m=>{const d=maxD(m),pk=packPipes(pieces,m*1000),waste=pk.tooLong?0:100*(1-pieces.reduce((a,b)=>a+b,0)/(pk.bins*m*1000));
+      return '<div><span>'+m+' m pipes</span><b>'+(pk.tooLong?'–':pk.bins)+'</b><small>'+(pk.tooLong?'too short; ':'to buy, '+f1(waste,0)+'% offcut; ')+'fits domes up to '+f1(d,1)+' m</small></div>';}).join('');
+  const tot=pieces.reduce((a,b)=>a+b,0)/1000, longest=Math.max(...cuts.map(k=>k.cut))/1000, L='style="text-align:left"';
   $('#tPipe').innerHTML='<thead><tr><th>Pipe</th><th '+L+'>Size</th><th>Stock m</th><th>Pipes to buy</th><th>Struts kg</th><th title="Resistance to bending and buckling, PP pipe = 1">Stiffness</th><th '+L+'>Cold</th><th '+L+'>Sun</th><th '+L+'>Best for</th></tr></thead><tbody>'+
     PIPES.map(p=>{const pk=packPipes(pieces,p.stock*1000);return '<tr><td>'+p.n+'</td><td '+L+'>'+p.d+'</td><td>'+p.stock+'</td><td>'+(pk.tooLong?'too short':pk.bins)+'</td><td>'+(p.kgm?f1(tot*p.kgm,0):'–')+'</td><td>'+(p.stiff?p.stiff+'×':'–')+'</td><td '+L+'>'+p.cold+'</td><td '+L+'>'+p.sun+'</td><td '+L+'>'+p.use+'</td></tr>';}).join('')+'</tbody>';
-  $('#pipeNote').innerHTML='This dome: '+M.dome.edges.length+' struts, '+f1(tot,1)+' m of pipe in all, longest strut '+f1(longest,2)+' m. <b>Recommendation:</b> black PE100 water pipe for all-year outdoor use (frost and sun do not harm it, but it bends more than PVC, so test one strut with a hub and a speaker on it); PVC-U pressure pipe, painted with outdoor paint, for the warm season (stiffest, but do not knock it in frost); the PP pipes for indoor and summer use. The 2 m pipes (Pipelife PP-HT and Master 3+, Wavin WAFIX) are too short when the longest strut is over 2 m; ASTO+ comes in 3 m. The sound-damping pipes (Master 3+, ASTO+) damp vibration best but are heavier; their weight and stiffness are not known here (–). Where to buy in Latvia: PVC-U pressure pipe at Sanistal or Kros, EVOEL pipes from Evopipes dealers (elektrika.lv, esales.lv), PP-HT at Depo or Prof.lv, PE100 at building and plumbing shops (ask for straight sticks, not coils). Weights and stiffness are typical values, not measured; the joints at the hubs usually fail before the pipe does.';
+  $('#pipeNote').innerHTML='This dome: '+M.dome.edges.length+' struts, '+f1(tot,1)+' m of pipe in all, longest pipe '+f1(longest,2)+' m (with '+off+' mm inside each hub). <b>Recommendation:</b> black PE100 water pipe for all-year outdoor use (frost and sun do not harm it, but it bends more than PVC, so test one strut with a hub and a speaker on it); PVC-U pressure pipe, painted with outdoor paint, for the warm season (stiffest, but do not knock it in frost); the PP pipes for indoor and summer use. The 2 m pipes (Pipelife PP-HT and Master 3+, Wavin WAFIX) work only when the longest pipe is under 2 m: see the largest dome for 2 m pipes above; ASTO+ comes in 3 m. A 2 m socket pipe has about 5 cm of socket at one end: cut it off, or use it as the end inside the hub. The sound-damping pipes (Master 3+, ASTO+) damp vibration best but are heavier; their weight and stiffness are not known here (–). Where to buy in Latvia: PVC-U pressure pipe at Sanistal or Kros, EVOEL pipes from Evopipes dealers (elektrika.lv, esales.lv), PP-HT at Depo or Prof.lv, Magnaplast HTplus at aio.lv and plumbing shops, PE100 at building and plumbing shops (ask for straight sticks, not coils). Weights and stiffness are typical values, not measured; the joints at the hubs usually fail before the pipe does.';
 }
 function update(){ build(); ui(); draw(); roomAll(); pipeUI(); }
 const footSync=()=>{$('#foot').hidden=$('#tFoot').textContent.trim()!=='';};
@@ -1308,6 +1318,7 @@ wrap.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*0
 window.addEventListener('resize',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>{const r=wrap.getBoundingClientRect();if(Math.round(r.width)!==CW||Math.round(r.height)!==CH)resize();}).observe(wrap);
 build(); ui(); resize(); footSync(); roomAll(); pipeUI(); showPage();
+$('#pOff').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0&&v<=300){st.poff=Math.round(v);pipeUI();}});
 if(document.fonts&&document.fonts.load){document.fonts.load('17px "IBM Plex Mono"').then(()=>{draw();roomDraw();}).catch(()=>{});}
 window.__dda={st,get M(){return M;},update,draw};
 {
