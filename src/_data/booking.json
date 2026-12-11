@@ -1,0 +1,85 @@
+{
+  "testMode": true,
+  "location": "DDA studio, Laidi Palace, Laidi, Kuldīga Municipality, Latvia",
+  "holdMinutes": 30,
+  "transferDays": 7,
+  "intro": "Concerts, workshops, lectures, listening sessions and residencies at the DDA studio in Laidi Palace. Buy tickets, see what's coming up, and book the studio on a free date.",
+  "rooms": [
+    {
+      "id": "dorm",
+      "label": "Bed in dorm room",
+      "price": 35,
+      "count": 8
+    },
+    {
+      "id": "private",
+      "label": "Private room",
+      "price": 60,
+      "count": 4
+    }
+  ],
+  "offers": [
+    {
+      "id": "studio",
+      "name": "Studio days",
+      "kind": "studio",
+      "price": 200,
+      "unit": "day",
+      "minDays": 1,
+      "maxDays": 30,
+      "rooms": true,
+      "approval": false,
+      "summary": "The 17.2 ambisonics studio for yourself or your team, by the day. Add a dorm bed or a private room in the palace."
+    },
+    {
+      "id": "residency",
+      "name": "Residency",
+      "kind": "residency",
+      "price": 200,
+      "unit": "day",
+      "minDays": 3,
+      "maxDays": 60,
+      "rooms": true,
+      "approval": true,
+      "summary": "Apply for a residency: studio and a room for several days. Tell us about your project; we confirm and then send you the payment link."
+    },
+    {
+      "id": "listening",
+      "name": "Listening session",
+      "kind": "listening",
+      "price": 15,
+      "unit": "person",
+      "capacity": 10,
+      "times": [
+        "12:00",
+        "15:00",
+        "18:00"
+      ],
+      "duration": 90,
+      "weekdays": [
+        5,
+        6,
+        0
+      ],
+      "approval": false,
+      "summary": "Listen to spatial music in the 17.2 speaker studio, in a small group of up to 10 people."
+    }
+  ],
+  "closed": [
+    {
+      "from": "2026-12-24",
+      "to": "2026-12-26",
+      "note": "Christmas"
+    }
+  ],
+  "kinds": {
+    "concert": "Concert",
+    "workshop": "Workshop",
+    "lecture": "Lecture",
+    "listening": "Listening session",
+    "residency": "Residency",
+    "openday": "Open day",
+    "studio": "Studio booking",
+    "other": "Event"
+  }
+}

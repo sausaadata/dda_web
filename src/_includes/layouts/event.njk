@@ -1,0 +1,24 @@
+---
+layout: base.njk
+bodyClass: events-page
+---
+{%- set ev = { title: title, start: start, end: end, location: location, summary: summary, url: page.url } %}
+<article class="site-page event" data-event="{{ eventId }}">
+  <a href="/events/" class="shop-back">← Events</a> · <a href="/calendar/">Calendar</a>
+  <p class="event-when"><span class="event-kind kind-{{ kind }}">{{ booking.kinds[kind] or kind }}</span> {{ start | evDate }}{% if end and (end | evDay) != (start | evDay) %} – {{ end | evDate }}{% elif end %}–{{ end | evTime }}{% endif %}</p>
+  <h1 class="page-title">{{ title }}</h1>
+  <p class="event-where">{{ location }}</p>
+  {%- if image %}<p><img class="event-image" src="{{ image }}" alt=""></p>{% endif %}
+  {%- if summary %}<p class="event-summary">{{ summary }}</p>{% endif %}
+  {%- if tickets and tickets.mode and tickets.mode != "none" %}
+  <section class="ticket-box" id="tickets" data-tickets="{{ eventId }}">
+    <h2>{{ "Tickets" if tickets.mode == "paid" else "Reserve a seat" }}</h2>
+    <p class="ticket-price">{% if tickets.mode == "paid" %}{{ tickets.price | money }} per ticket{% else %}Free{% endif %}{% if tickets.capacity %} · <span data-seats>{{ tickets.capacity }} places</span>{% endif %}</p>
+    {%- if tickets.note %}<p class="muted">{{ tickets.note }}</p>{% endif %}
+    {%- if booking.testMode %}<p class="shop-test-note">Test mode: payments go to Montonio's test system; nothing is charged.</p>{% endif %}
+    <div data-ticket-form><p class="muted">Loading…</p></div>
+  </section>
+  {%- endif %}
+  <div class="trix-content">{{ content | safe }}</div>
+  <p class="event-add"><a href="{{ ev | gcal(site.url) }}" rel="noopener" target="_blank">Add to Google Calendar</a> · <a href="/events/calendar.ics">Subscribe to all events (.ics)</a></p>
+</article>

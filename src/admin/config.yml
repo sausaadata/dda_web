@@ -148,6 +148,36 @@ collections:
       - { name: updated, label: Updated, widget: hidden }
       - { name: body, label: Text, widget: visual, hint: "Select text, then use the buttons above it. Tap a picture or video to change, move or remove it." }
 
+  - name: events
+    label: Events
+    label_singular: Event
+    description: "Concerts, workshops, lectures, listening sessions and residency shows. Each event gets its own page, appears in the event list and the calendar, and can take free seat reservations or sell tickets. Bookings and tickets: the Bookings page (/admin/bookings.html)."
+    folder: src/content/events
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    summary: "{{start}} — {{title}}"
+    sortable_fields: [start, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: start, label: Starts (Riga time), widget: datetime, format: "YYYY-MM-DD HH:mm", picker_utc: true }
+      - { name: end, label: Ends (Riga time), widget: datetime, format: "YYYY-MM-DD HH:mm", picker_utc: true, required: false, hint: "For several days, set the last day here." }
+      - { name: kind, label: Type, widget: select, default: concert, options: [{ label: Concert, value: concert }, { label: Workshop, value: workshop }, { label: Lecture, value: lecture }, { label: Listening session, value: listening }, { label: Residency, value: residency }, { label: Open day, value: openday }, { label: Other, value: other }] }
+      - { name: location, label: Place, widget: string, default: "DDA studio, Laidi Palace" }
+      - { name: image, label: Picture, widget: image, required: false }
+      - { name: summary, label: Short description (event list and calendar), widget: text, hint: "One or two sentences. The full text below is on the event's own page." }
+      - { name: blocksStudio, label: Uses the DDA studio (the studio can't be booked that day), widget: boolean, default: true }
+      - name: tickets
+        label: Tickets
+        widget: object
+        fields:
+          - { name: mode, label: Tickets, widget: select, default: free, options: [{ label: "No booking (just come)", value: none }, { label: "Free — reserve a seat", value: free }, { label: "Paid tickets", value: paid }] }
+          - { name: price, label: Ticket price (EUR, paid tickets only), widget: number, value_type: float, min: 0, default: 0 }
+          - { name: capacity, label: Places, widget: number, value_type: int, min: 0, default: 25 }
+          - { name: note, label: Note next to the tickets, widget: text, required: false }
+      - { name: draft, label: Hidden (not on the site yet), widget: boolean, default: false, required: false }
+      - { name: body, label: Full text, widget: visual }
   - name: shop
     label: Shop
     label_singular: Product
@@ -216,6 +246,53 @@ collections:
               - { name: href, label: Link, widget: string }
               - { name: icon, label: Icon, widget: image }
           - { name: newsletterText, label: Newsletter text (HTML), widget: text }
+      - name: booking
+        label: Booking settings (studio, residency, listening sessions, rooms)
+        file: src/_data/booking.json
+        format: json
+        fields:
+          - { name: testMode, label: "Test mode (shows test notes; switch off when the real Montonio keys are in)", widget: boolean }
+          - { name: intro, label: Text on the events page, widget: text }
+          - { name: location, label: Address, widget: string }
+          - { name: holdMinutes, label: Minutes a place is held while someone pays online, widget: number, value_type: int }
+          - { name: transferDays, label: Days a place is held for a bank transfer, widget: number, value_type: int }
+          - name: rooms
+            label: Rooms (residency and studio guests)
+            widget: list
+            summary: "{{label}} — €{{price}} per day, {{count}} in all"
+            fields:
+              - { name: id, label: Code (no spaces), widget: string }
+              - { name: label, label: Name, widget: string }
+              - { name: price, label: Price per day (EUR), widget: number, value_type: float }
+              - { name: count, label: How many (beds or rooms), widget: number, value_type: int }
+          - name: offers
+            label: What can be booked
+            widget: list
+            summary: "{{name}} — €{{price}} per {{unit}}"
+            fields:
+              - { name: id, label: Code (no spaces), widget: string }
+              - { name: name, label: Name, widget: string }
+              - { name: kind, label: Kind, widget: select, options: [studio, residency, listening] }
+              - { name: price, label: Price (EUR), widget: number, value_type: float }
+              - { name: unit, label: "Price per (day, person)", widget: string }
+              - { name: approval, label: "On request (we approve first, then the guest pays)", widget: boolean, default: false }
+              - { name: rooms, label: Guests can add rooms, widget: boolean, default: false, required: false }
+              - { name: minDays, label: Fewest days, widget: number, value_type: int, required: false }
+              - { name: maxDays, label: Most days, widget: number, value_type: int, required: false }
+              - { name: capacity, label: "Places per session (listening sessions)", widget: number, value_type: int, required: false }
+              - { name: times, label: "Session start times, e.g. 15:00 (listening sessions)", widget: list, required: false }
+              - { name: duration, label: Session length in minutes, widget: number, value_type: int, required: false }
+              - { name: weekdays, label: "Days with sessions (0 = Sunday, 1 = Monday … 6 = Saturday)", widget: list, required: false }
+              - { name: summary, label: Description, widget: text }
+          - name: closed
+            label: Closed dates (no bookings)
+            widget: list
+            summary: "{{from}} – {{to}} {{note}}"
+            fields:
+              - { name: from, label: From, widget: datetime, format: "YYYY-MM-DD", time_format: false, picker_utc: true }
+              - { name: to, label: To, widget: datetime, format: "YYYY-MM-DD", time_format: false, picker_utc: true }
+              - { name: note, label: Why (shown in the calendar), widget: string, required: false }
+          - { name: kinds, label: Event type names, widget: hidden }
       - name: shop
         label: Shop settings (delivery prices, bank transfer, test mode)
         file: src/_data/shop.json

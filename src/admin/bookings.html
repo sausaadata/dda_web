@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Bookings — DDA HQ admin</title>
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    main { max-width: 760px; margin: 0 auto; }
+    section { background: var(--card); border-radius: 8px; padding: 22px; margin: 0 0 22px; }
+    h2 { font-size: 21px; margin: 0 0 12px; }
+    .item { border-top: 1px solid var(--line); padding: 12px 0; font-size: 14.875px; }
+    .item p { margin: 3px 0; }
+    .status { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; background: #333; }
+    .status.paid, .status.confirmed { background: rgb(14, 84, 44); } .status.approved { background: rgb(28, 57, 142); }
+    .status.requested, .status.awaiting_transfer, .status.pending { background: rgb(113, 84, 18); } .status.cancelled { background: rgb(129, 24, 26); }
+    .row { display: flex; gap: 9px; flex-wrap: wrap; margin: 8px 0; align-items: center; }
+    select, input { background: #000; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 14px; }
+    .muted { color: var(--muted); } .in { color: rgb(87, 227, 137); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; } td, th { text-align: left; padding: 4px 6px; border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+<header class="site-header"><a class="site-header-avatar-link" href="/admin/"><img class="avatar" src="/assets/logo.png" alt=""></a>
+  <div><div class="site-title"><a href="/admin/">DDA HQ admin</a></div><nav class="site-nav"><ul><li><a href="/admin/">Posts and pages</a></li><li><a href="/admin/orders.html">Shop orders</a></li><li><a href="/admin/newsletter.html">Newsletter</a></li><li><a href="/calendar/">Calendar</a></li></ul></nav></div></header>
+<hr>
+<main>
+  <h1 class="page-title">Bookings and tickets</h1>
+  <p class="muted">Add or change events in the admin panel (Events); prices, rooms, session times and closed dates in Site settings → Booking settings.</p>
+  <p id="signin" hidden>Sign in to the <a href="/admin/">admin panel</a> first (on this device), then come back to this page.</p>
+  <div id="app" hidden>
+    <p class="muted" id="conn"></p>
+    <section>
+      <h2>To do <span id="todo-count"></span></h2>
+      <div id="todo"></div>
+    </section>
+    <section>
+      <h2>Guest list for an event</h2>
+      <div class="row"><select id="event"></select><button class="button secondary" id="print" type="button">Print</button></div>
+      <div id="guests"></div>
+    </section>
+    <section>
+      <h2>All bookings <span id="count"></span></h2>
+      <div class="row"><select id="filter"><option value="">All</option><option value="ticket">Tickets and reservations</option><option value="studio">Studio days</option><option value="residency">Residencies</option><option value="listening">Listening sessions</option><option value="cancelled">Cancelled</option></select>
+        <button class="button secondary" id="csv" type="button">Download (CSV)</button></div>
+      <div id="list"></div>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  let token = null;
+  try { token = JSON.parse(localStorage.getItem("sveltia-cms.user") || "null")?.token || null; } catch (_) {}
+  const $ = (id) => document.getElementById(id);
+  if (!token) { $("signin").hidden = false; return; }
+  $("app").hidden = false;
+  const api = async (path, body) => {
+    const r = await fetch(path, { method: body ? "POST" : "GET", headers: { authorization: "token " + token, "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 401) { $("app").hidden = true; $("signin").hidden = false; throw new Error("sign in"); }
+    return r.json();
+  };
+  const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const LABEL = { requested: "request — to answer", approved: "approved — waiting for payment", paid: "paid", confirmed: "confirmed", awaiting_transfer: "waiting for transfer", pending: "payment not finished", cancelled: "cancelled" };
+  const what = (b) => b.type === "ticket" ? `${b.qty} × ${b.event.title} (${b.event.start.replace("T", " ")})` : b.kind === "listening" ? `${b.offer.name}, ${b.from} ${b.time}, ${b.people} people` : `${b.offer.name}, ${b.from} – ${b.to} (${b.days} days, ${b.people} people${Object.entries(b.rooms || {}).map(([k, n]) => `, ${n} ${k}`).join("")})`;
+  let all = [];
+  const card = (b) => `<div class="item">
+    <p><strong>${esc(b.ref)}</strong> <span class="status ${b.status}">${LABEL[b.status] || b.status}</span>${b.test ? ' <span class="muted">test</span>' : ""}${!b.holding && ["pending", "awaiting_transfer"].includes(b.status) ? ' <span class="muted">(hold expired, places free again)</span>' : ""} · <span class="muted">${new Date(b.created).toLocaleString("en-GB")}</span></p>
+    <p>${esc(what(b))}</p>
+    <p>${esc(b.customer.name)} · <a href="mailto:${esc(b.customer.email)}">${esc(b.customer.email)}</a>${b.customer.phone ? " · " + esc(b.customer.phone) : ""}</p>
+    ${b.message ? `<p class="muted" style="white-space:pre-wrap">${esc(b.message)}</p>` : ""}
+    <p>Total €${b.total.toFixed(2)}${b.payment?.method ? " · " + esc(b.payment.method) : ""}${b.payment?.bank ? " (" + esc(b.payment.bank) + ")" : ""}${b.checkedIn ? ' · <span class="in">checked in</span>' : ""}</p>
+    <div class="row">
+      ${b.status === "requested" ? `<button class="button" data-act="approve" data-ref="${b.ref}">Approve and send payment link</button><button class="button secondary" data-act="decline" data-ref="${b.ref}">Decline</button>` : ""}
+      ${["awaiting_transfer", "approved", "pending"].includes(b.status) ? `<button class="button secondary" data-act="paid" data-ref="${b.ref}">Payment arrived</button>` : ""}
+      ${b.type === "ticket" && ["paid", "confirmed"].includes(b.status) ? `<button class="button secondary" data-act="checkin" data-ref="${b.ref}">${b.checkedIn ? "Undo check-in" : "Check in"}</button>` : ""}
+      ${!["cancelled"].includes(b.status) && b.status !== "requested" ? `<button class="button secondary" data-act="cancel" data-ref="${b.ref}">Cancel</button>` : ""}
+    </div></div>`;
+  function draw() {
+    const todo = all.filter((b) => b.status === "requested" || (b.status === "awaiting_transfer" && b.holding) || b.status === "approved");
+    $("todo-count").textContent = `(${todo.length})`;
+    $("todo").innerHTML = todo.map(card).join("") || '<p class="muted">Nothing to answer.</p>';
+    const f = $("filter").value;
+    const list = all.filter((b) => !f || (f === "cancelled" ? b.status === "cancelled" : f === "ticket" ? b.type === "ticket" : b.kind === f && b.type === "booking"));
+    $("count").textContent = `(${all.length})`;
+    $("list").innerHTML = list.map(card).join("") || '<p class="muted">No bookings yet.</p>';
+    const events = [...new Map(all.filter((b) => b.type === "ticket").map((b) => [b.event.id, b.event])).values()].sort((a, b) => b.start.localeCompare(a.start));
+    const cur = $("event").value;
+    $("event").innerHTML = events.map((e) => `<option value="${esc(e.id)}">${esc(e.start.slice(0, 10))} — ${esc(e.title)}</option>`).join("") || "<option>No reservations yet</option>";
+    if (cur) $("event").value = cur;
+    guests();
+  }
+  function guests() {
+    const id = $("event").value, g = all.filter((b) => b.type === "ticket" && b.event.id === id && ["paid", "confirmed"].includes(b.status)).sort((a, b) => a.customer.name.localeCompare(b.customer.name));
+    const n = g.reduce((a, b) => a + b.qty, 0);
+    $("guests").innerHTML = g.length ? `<p>${n} places, ${g.filter((b) => b.checkedIn).reduce((a, b) => a + b.qty, 0)} checked in</p><table><tr><th>Name</th><th>Places</th><th>Ref</th><th>Paid</th><th></th></tr>${g.map((b) => `<tr><td>${esc(b.customer.name)}</td><td>${b.qty}</td><td>${esc(b.ref)}</td><td>€${b.total.toFixed(2)}</td><td><button class="button secondary" data-act="checkin" data-ref="${b.ref}">${b.checkedIn ? "✓ in" : "Check in"}</button></td></tr>`).join("")}</table>` : '<p class="muted">No confirmed guests.</p>';
+  }
+  async function load() {
+    const d = await api("/api/admin/bookings");
+    all = d.bookings || [];
+    $("conn").textContent = `Montonio: ${d.montonio}`;
+    draw();
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    const act = b.dataset.act;
+    let note = "";
+    if (act === "approve") note = prompt("Approve. A note for the guest (optional, goes in the email):") ?? null;
+    if (act === "decline") note = prompt("Decline. A note for the guest (optional):") ?? null;
+    if (note === null) return;
+    if (act === "cancel" && !confirm("Cancel this booking? Its places become free again. (Refunds are done in the Montonio partner system.)")) return;
+    const r = await api("/api/admin/bookings", { ref: b.dataset.ref, action: act, note });
+    if (!r.ok) alert(r.message);
+    if (r.payLink) prompt("Approved. The payment link was emailed; you can also copy it:", r.payLink);
+    load();
+  });
+  $("filter").onchange = draw; $("event").onchange = guests;
+  $("print").onclick = () => window.print();
+  $("csv").onclick = () => {
+    const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
+    const csv = "created,ref,status,type,what,name,email,phone,total,payment,checked_in\n" + all.map((b) => [b.created, b.ref, b.status, b.type === "ticket" ? "ticket" : b.kind, what(b), b.customer.name, b.customer.email, b.customer.phone, b.total, b.payment?.method, b.checkedIn ? "yes" : ""].map(q).join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "dda-bookings.csv"; a.click();
+  };
+  load();
+})();
+</script>
+</body>
+</html>

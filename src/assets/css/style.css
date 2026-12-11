@@ -287,3 +287,46 @@ body.has-mini-player { padding-bottom: 110px; }
 .site-nav-groups { display: flex; flex-wrap: wrap; column-gap: 30px; row-gap: 2px; }
 .site-nav-groups ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 14px; }
 @media (max-width: 600px) { .site-nav-groups { flex-direction: column; row-gap: 6px; } }
+
+/* Events, calendar and booking */
+.event-list { list-style: none; padding: 0; margin: 0 0 var(--gap); }
+.event-card { background: var(--card); border-radius: var(--radius); padding: 18px 20px; margin: 0 0 18px; }
+.event-card h2, .event-card h3 { font-size: 21px; margin: 4px 0 6px; }
+.event-card p { margin: 0 0 8px; }
+.event-when { color: var(--muted); font-size: 14.875px; margin: 0 0 6px; }
+.event-where { color: var(--muted); margin: 0 0 12px; }
+.event-summary { font-size: 18px; }
+.event-image { width: 100%; border-radius: var(--radius); }
+.event-kind { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; color: #fff; background: #444; margin-right: 6px; }
+.kind-concert { background: rgb(28, 57, 142); } .kind-workshop { background: rgb(14, 84, 44); } .kind-lecture { background: rgb(113, 84, 18); }
+.kind-listening { background: rgb(97, 53, 131); } .kind-residency { background: rgb(129, 24, 26); } .kind-openday, .kind-other { background: #444; }
+.event-past { padding-left: 18px; } .event-links .button { margin: 0 6px 8px 0; }
+.ticket-box { background: var(--card); border-radius: var(--radius); padding: 18px 20px; margin: 0 0 var(--gap); }
+.ticket-box h2 { font-size: 21px; margin: 0 0 8px; } .ticket-price { font-size: 18px; margin: 0 0 8px; }
+.muted { color: var(--muted); }
+.cal-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.chip { background: none; color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.chip.on { background: var(--fg); color: var(--bg); }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.cal-head h2 { font-size: 21px; margin: 0; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; width: min(1000px, 96vw); margin-left: 50%; transform: translateX(-50%); }
+.cal-grid.loading { opacity: 0.5; }
+.cal-wd { font-size: 13px; color: var(--muted); text-align: center; padding: 4px 0; }
+.cal-day { min-height: 92px; text-align: left; background: var(--card); color: var(--fg); border: 1px solid transparent; border-radius: 6px; padding: 5px; font: inherit; font-size: 12px; line-height: 1.3; cursor: pointer; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+.cal-day.other { opacity: 0.45; } .cal-day.past { opacity: 0.55; } .cal-day.today { border-color: var(--link); } .cal-day.sel { border-color: var(--fg); }
+.cal-num { font-weight: 700; font-size: 14px; }
+.cal-ev { display: block; border-radius: 4px; padding: 1px 4px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-free { color: rgb(87, 227, 137); } .cal-booked { color: var(--muted); } .cal-sess { color: rgb(220, 138, 221); }
+.cal-legend { margin: 10px 0 18px; font-size: 13px; }
+.cal-panel { margin: 0 0 var(--gap); } .cal-panel h2 { font-size: 21px; margin: 0 0 12px; }
+.cal-panel .button, .event-links .button { display: inline-block; white-space: nowrap; margin: 0 6px 8px 0; }
+.button.disabled { opacity: 0.5; pointer-events: none; }
+@media (max-width: 620px) { .cal-day { min-height: 64px; font-size: 10px; padding: 3px; } .cal-ev { padding: 0 2px; } .cal-free, .cal-booked, .cal-sess { font-size: 0; } .cal-free::before, .cal-sess::before { content: "●"; font-size: 11px; } }
+.offer-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 9px; margin: 0 0 14px; }
+.offer { text-align: left; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.offer span { color: var(--muted); font-size: 14px; } .offer.on { border-color: var(--fg); background: rgba(255, 255, 255, 0.1); }
+.book-total { background: var(--card); border-radius: var(--radius); padding: 10px 14px; margin: 12px 0; }
+.book-total p { display: flex; justify-content: space-between; gap: 12px; margin: 4px 0; font-size: 14.875px; }
+.book-issue { color: rgb(246, 97, 81); } .book-ok { color: rgb(87, 227, 137); }
+.checkout-form textarea { display: block; width: 100%; margin: 4px 0 0; padding: 8px 9px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: var(--radius); font: inherit; font-size: 14.875px; }
+.pay-choice { border: 0; padding: 0; margin: 14px 0; } .pay-choice legend { font-weight: 700; margin: 0 0 6px; }

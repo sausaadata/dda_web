@@ -1,0 +1,9 @@
+---
+permalink: /events/data.json
+eleventyExcludeFromCollections: true
+---
+{#- Events and booking settings, for the calendar and for the server (prices and places are checked there). -#}
+{"testMode": {{ booking.testMode | dump | safe }}, "holdMinutes": {{ booking.holdMinutes }}, "transferDays": {{ booking.transferDays }}, "location": {{ booking.location | dump | safe }},
+"kinds": {{ booking.kinds | dump | safe }}, "rooms": {{ booking.rooms | dump | safe }}, "offers": {{ booking.offers | dump | safe }}, "closed": {{ (booking.closed or []) | dump | safe }},
+"bankTransfer": {{ shop.bankTransfer | dump | safe }},
+"events": [{%- for e in collections.events %}{"id": {{ e.data.eventId | dump | safe }}, "title": {{ e.data.title | dump | safe }}, "kind": {{ (e.data.kind or "other") | dump | safe }}, "start": {{ e.data.start | evIso | dump | safe }}, "end": {{ (e.data.end or e.data.start) | evIso | dump | safe }}, "location": {{ (e.data.location or "") | dump | safe }}, "summary": {{ (e.data.summary or "") | dump | safe }}, "image": {{ (e.data.image or "") | dump | safe }}, "url": {{ e.url | dump | safe }}, "blocksStudio": {{ (e.data.blocksStudio != false) | dump | safe }}, "tickets": {"mode": {{ (e.data.tickets.mode if e.data.tickets else "none") | dump | safe }}, "price": {{ (e.data.tickets.price if e.data.tickets else 0) or 0 }}, "capacity": {{ (e.data.tickets.capacity if e.data.tickets else 0) or 0 }}}}{% if not loop.last %},{% endif %}{%- endfor %}]}

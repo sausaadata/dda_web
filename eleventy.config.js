@@ -59,6 +59,40 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("firstImage", (html) => (String(html).match(/<img\b[^>]*\ssrc="(\/[^"]+)"/) || [])[1] || "");
   eleventyConfig.addFilter("isExternal", (href) => /^https?:\/\//.test(href));
 
+  // ---------- events and bookings ----------
+  // Event times are local Laidi/Riga wall-clock times, written in the admin panel as "YYYY-MM-DD HH:mm".
+  const evParts = (v) => {
+    if (v instanceof Date) return { y: v.getUTCFullYear(), mo: v.getUTCMonth() + 1, d: v.getUTCDate(), h: v.getUTCHours(), mi: v.getUTCMinutes() };
+    const m = String(v || "").match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+    return m ? { y: +m[1], mo: +m[2], d: +m[3], h: +(m[4] || 0), mi: +(m[5] || 0) } : null;
+  };
+  const p2 = (n) => String(n).padStart(2, "0");
+  const evIso = (v) => { const p = evParts(v); return p ? `${p.y}-${p2(p.mo)}-${p2(p.d)}T${p2(p.h)}:${p2(p.mi)}` : ""; };
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  eleventyConfig.addFilter("evIso", evIso);
+  eleventyConfig.addFilter("evDay", (v) => evIso(v).slice(0, 10));
+  eleventyConfig.addFilter("evDate", (v, withTime = true) => {
+    const p = evParts(v); if (!p) return "";
+    const wd = days[new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay()];
+    return `${wd} ${p.d} ${monthsLong[p.mo - 1]} ${p.y}` + (withTime ? `, ${p2(p.h)}:${p2(p.mi)}` : "");
+  });
+  eleventyConfig.addFilter("evTime", (v) => { const p = evParts(v); return p ? `${p2(p.h)}:${p2(p.mi)}` : ""; });
+  eleventyConfig.addFilter("evIcs", (v) => evIso(v).replace(/[-:]/g, "") + "00");
+  // Google Calendar "add event" link (times are Europe/Riga)
+  eleventyConfig.addFilter("gcal", (e, base) => {
+    const s = evIso(e.start).replace(/[-:]/g, "") + "00", en = evIso(e.end || e.start).replace(/[-:]/g, "") + "00";
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Europe/Riga&text=" + encodeURIComponent(e.title) +
+      `&dates=${s}/${en}&location=` + encodeURIComponent(e.location || "") + "&details=" + encodeURIComponent((e.summary || "") + " " + base + e.url);
+  });
+  // ICS text: escape commas, semicolons and line breaks
+  eleventyConfig.addFilter("icsText", (s) => String(s || "").replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, "\\n"));
+  const liveEvents = (api) => api.getFilteredByTag("event").filter((e) => !e.data.draft).sort((a, b) => evIso(a.data.start).localeCompare(evIso(b.data.start)));
+  eleventyConfig.addCollection("events", liveEvents);
+  // Upcoming = not over yet (end, or start, is today or later in Riga)
+  const today = () => new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
+  eleventyConfig.addCollection("upcomingEvents", (api) => liveEvents(api).filter((e) => evIso(e.data.end || e.data.start).slice(0, 10) >= today()));
+  eleventyConfig.addCollection("pastEvents", (api) => liveEvents(api).filter((e) => evIso(e.data.end || e.data.start).slice(0, 10) < today()).reverse());
+
   // Pika's page variables ({{ posts_by_year … }}, {{ photos }}, {{ newsletter_subscription_form }} …)
   eleventyConfig.addFilter("pika", (html, posts, site) => renderPikaVariables(html, posts, site));
 

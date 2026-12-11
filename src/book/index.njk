@@ -1,0 +1,12 @@
+---
+layout: base.njk
+title: Book the studio
+bodyClass: events-page
+permalink: /book/
+---
+<h1 class="page-title">Book</h1>
+<p>Book studio days, apply for a residency, or reserve a listening session. Free dates are shown in the <a href="/calendar/">calendar</a>.</p>
+{%- if booking.testMode %}<p class="shop-test-note">Test mode: payments go to Montonio's test system; nothing is charged.</p>{% endif %}
+<div data-book><p class="muted">Loading…</p></div>
+<noscript><p>Booking needs JavaScript. You can also book by email: kristaps@dda.lv</p></noscript>
+<p class="muted">Prices include VAT where it applies. Studio and rooms are charged per day. Questions: <a href="mailto:kristaps@dda.lv">kristaps@dda.lv</a>.</p>

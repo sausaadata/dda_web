@@ -1,0 +1,29 @@
+---
+layout: base.njk
+title: Events
+bodyClass: events-page
+permalink: /events/
+---
+<h1 class="page-title">Upcoming events</h1>
+<p>{{ booking.intro }}</p>
+<p class="event-links"><a class="button" href="/calendar/">Calendar</a> <a class="button secondary" href="/book/">Book the studio, a residency or a listening session</a></p>
+{%- if collections.upcomingEvents.length %}
+<ul class="event-list">
+  {%- for e in collections.upcomingEvents %}
+  <li class="event-card">
+    <p class="event-when"><span class="event-kind kind-{{ e.data.kind }}">{{ booking.kinds[e.data.kind] or e.data.kind }}</span> {{ e.data.start | evDate }}</p>
+    <h2><a href="{{ e.url }}">{{ e.data.title }}</a></h2>
+    <p class="event-where">{{ e.data.location }}</p>
+    {%- if e.data.summary %}<p>{{ e.data.summary }}</p>{% endif %}
+    {%- if e.data.tickets and e.data.tickets.mode and e.data.tickets.mode != "none" %}<p><a class="button" href="{{ e.url }}#tickets">{{ "Buy tickets" if e.data.tickets.mode == "paid" else "Reserve a seat" }}{% if e.data.tickets.mode == "paid" %} · {{ e.data.tickets.price | money }}{% endif %}</a> <span class="muted" data-seats-for="{{ e.data.eventId }}"></span></p>{% endif %}
+  </li>
+  {%- endfor %}
+</ul>
+{%- else %}
+<p class="muted">No upcoming events yet. Subscribe to the newsletter to hear about new ones.</p>
+{%- endif %}
+{%- if collections.pastEvents.length %}
+<h2>Past events</h2>
+<ul class="event-past">{% for e in collections.pastEvents %}<li><a href="{{ e.url }}">{{ e.data.title }}</a> <span class="muted">{{ e.data.start | evDate(false) }}</span></li>{% endfor %}</ul>
+{%- endif %}
+<p><a href="/events/archive/">Older events (archive)</a> · <a href="/events/calendar.ics">Subscribe to the calendar (.ics)</a></p>

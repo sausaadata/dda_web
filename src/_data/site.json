@@ -102,6 +102,10 @@
           "href": "/events/"
         },
         {
+          "label": "Calendar & booking",
+          "href": "/calendar/"
+        },
+        {
           "label": "Tutorials",
           "href": "/tutorials/"
         },

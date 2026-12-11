@@ -1,0 +1,12 @@
+---
+layout: base.njk
+title: Calendar and booking
+bodyClass: events-page
+permalink: /calendar/
+---
+<h1 class="page-title">Calendar</h1>
+<p>Everything at DDA in one place: concerts, workshops, lectures, listening sessions and residencies. Pick a day to see what's on, buy tickets, or book the studio when it's free.</p>
+{%- if booking.testMode %}<p class="shop-test-note">Test mode: bookings and payments go to Montonio's test system; nothing is charged.</p>{% endif %}
+<div data-calendar><p class="muted">Loading the calendar…</p></div>
+<noscript><p>The calendar needs JavaScript. See the <a href="/events/">event list</a>, or write to kristaps@dda.lv to book.</p></noscript>
+<p class="event-add"><a href="/events/">All events</a> · <a href="/events/calendar.ics">Subscribe (.ics)</a></p>

@@ -5,6 +5,7 @@ import { newsletter } from "./newsletter.js";
 import { pixelfed } from "./pixelfed.js";
 import { api } from "./leads.js";
 import { shop } from "./shop.js";
+import { bookings } from "./bookings.js";
 
 const APP = "/records/app/";
 
@@ -85,6 +86,7 @@ export default {
     if (url.pathname.startsWith("/newsletter/")) return newsletter(request, env, url);
     if (url.pathname === "/feeds/pixelfed.json") return pixelfed(request, ctx);
     if (url.pathname.startsWith("/api/shop/") || url.pathname === "/api/admin/orders" || url.pathname === "/api/admin/gelato") return shop(request, env, url, ctx);
+    if (url.pathname.startsWith("/api/book/") || url.pathname === "/api/admin/bookings") return bookings(request, env, url, ctx);
     if (url.pathname.startsWith("/api/")) return api(request, env, url, ctx);
     if (url.pathname === "/records/") return recordsPage(request, env, url);
     const album = url.pathname.match(/^\/records\/(?!app\/)([\w-]+(?:\/[\w-]+)*)\/?$/);
